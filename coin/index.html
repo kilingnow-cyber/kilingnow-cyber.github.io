@@ -1,0 +1,2039 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#10132e">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>コインフリッカー</title>
+<meta name="description" content="コインを引っ張って弾く、ちょっとしたおはじきバトル。ブラウザですぐ遊べます。">
+<link rel="canonical" href="https://kilingnow-cyber.github.io/coin/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:site_name" content="HABAKIRI WORKS">
+<meta property="og:title" content="コインフリッカー">
+<meta property="og:description" content="コインを引っ張って弾く、ちょっとしたおはじきバトル。ブラウザですぐ遊べます。">
+<meta property="og:url" content="https://kilingnow-cyber.github.io/coin/">
+<meta property="og:image" content="https://kilingnow-cyber.github.io/coin/ogp.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="コインフリッカー：レアコインと対戦フィールド">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="コインフリッカー">
+<meta name="twitter:description" content="コインを引っ張って弾く、ちょっとしたおはじきバトル。ブラウザですぐ遊べます。">
+<meta name="twitter:image" content="https://kilingnow-cyber.github.io/coin/ogp.png">
+<style>
+html,body{margin:0;padding:0;width:100%;min-height:100%;background:#10132e;color:#fff4d9;color-scheme:dark;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;background:linear-gradient(180deg,#10132e 0%,#21152f 100%);background-attachment:fixed}
+#assets{position:absolute;left:0;top:0;width:64px;height:64px;overflow:hidden;opacity:0;pointer-events:none}
+.page{width:100%;min-height:100vh;min-height:100svh;box-sizing:border-box;background:linear-gradient(180deg,#10132e 0%,#21152f 100%);color:#fff4d9;padding:10px 2px 18px;display:flex;flex-direction:column;align-items:center;font-family:inherit;overflow:hidden}
+h1{margin:0 0 10px;font-size:26px;line-height:1.3;letter-spacing:1px;text-align:center;color:#ffe4a3;text-shadow:0 2px 0 #785021,0 4px 12px rgba(0,0,0,.6)}
+#status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.board{position:relative;width:min(100%,680px);box-sizing:content-box}
+.frame{position:relative;width:100%;border:1px solid #b99550;border-radius:14px;overflow:hidden;box-sizing:border-box;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#game{display:block;width:100%;height:auto;aspect-ratio:656/790;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+#overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(8,7,24,.58);padding:16px}
+#overlay[hidden]{display:none}
+#result{width:min(100%,320px);box-sizing:border-box;padding:22px 16px;border-radius:20px;text-align:center;background:linear-gradient(160deg,#592d4e,#281b38);border:2px solid #e8c77e;box-shadow:0 10px 35px rgba(0,0,0,.65),inset 0 0 25px rgba(255,224,150,.12)}
+#result.win{background:linear-gradient(160deg,#244f68,#19243f)}
+#stars{font-size:20px;color:#ffe4a3;margin-bottom:4px}
+#headline{font-size:34px;font-weight:800;color:#ffc0dc;margin-bottom:10px}
+.win #headline{color:#ffe58a}
+#message{font-size:15px;line-height:1.6;color:#fff4d9;margin-bottom:18px}
+#restart{border:1px solid #fff0b8;border-radius:24px;padding:11px 32px;min-height:46px;font-size:18px;font-weight:700;font-family:inherit;color:#38240f;background:linear-gradient(180deg,#ffe9a8,#e5b45b);box-shadow:0 4px 0 #8c5d25;cursor:pointer;touch-action:manipulation}
+p{max-width:640px;margin:0 8px;text-align:center;font-size:13px;line-height:1.7;color:#d5cce3}
+#how{margin:14px 8px 4px;font-size:15px;color:#fff4d9}
+h1{font-size:23px;margin:0 0 6px}#menu{touch-action:pan-y}footer.site-credit{margin:18px 0 0;padding:0 8px env(safe-area-inset-bottom);font-size:11px;line-height:1.6;letter-spacing:.08em;text-align:center;color:#b9acc9}</style>
+</head>
+<body>
+<main class="page" lang="ja">
+<div id="assets" aria-hidden="true">
+<div data-coin="player"><img src="./player-coin.png" alt="自分のコイン" width="64" height="64"></div>
+<div data-coin="enemy"><img src="./enemy-coin.png" alt="相手のコイン" width="64" height="64"></div>
+<div data-growth-coin="wood"><img src="./coin_01_wood.png" alt="木のコイン" width="64" height="64"></div>
+<div data-growth-coin="glass"><img src="./coin_02_glass.png" alt="ガラスのコイン" width="64" height="64"></div>
+<div data-growth-coin="silver"><img src="./coin_03_silver.png" alt="銀のコイン" width="64" height="64"></div>
+<div data-growth-coin="gold"><img src="./coin_04_gold.png" alt="金のコイン" width="64" height="64"></div>
+<div data-growth-coin="ice"><img src="./coin_05_ice.png" alt="氷のコイン" width="64" height="64"></div>
+<div data-growth-coin="gem"><img src="./coin_06_gem.png" alt="宝石のコイン" width="64" height="64"></div>
+<div data-growth-coin="iron"><img src="./coin_07_iron.png" alt="鉄のコイン" width="64" height="64"></div>
+<div data-field="grass"><img src="field_01_grass.jpg" alt="" width="64" height="64"></div>
+<div data-field="stone"><img src="field_02_stone.jpg" alt="" width="64" height="64"></div>
+<div data-field="sakura"><img src="field_03_sakura.jpg" alt="" width="64" height="64"></div>
+<div data-field="ice"><img src="field_04_ice.jpg" alt="" width="64" height="64"></div>
+<div data-field="starry"><img src="field_05_starry.jpg" alt="" width="64" height="64"></div>
+<div data-obstacle="grass_pillar"><img src="obstacles/grass_pillar.png" alt="" width="64" height="64"></div>
+<div data-obstacle="grass_pin"><img src="obstacles/grass_pin.png" alt="" width="64" height="64"></div>
+<div data-obstacle="grass_mover"><img src="obstacles/grass_mover.png" alt="" width="64" height="64"></div>
+<div data-obstacle="stone_pillar"><img src="obstacles/stone_pillar.png" alt="" width="64" height="64"></div>
+<div data-obstacle="stone_pin"><img src="obstacles/stone_pin.png" alt="" width="64" height="64"></div>
+<div data-obstacle="stone_mover"><img src="obstacles/stone_mover.png" alt="" width="64" height="64"></div>
+<div data-obstacle="sakura_pillar"><img src="obstacles/sakura_pillar.png" alt="" width="64" height="64"></div>
+<div data-obstacle="sakura_pin"><img src="obstacles/sakura_pin.png" alt="" width="64" height="64"></div>
+<div data-obstacle="sakura_mover"><img src="obstacles/sakura_mover.png" alt="" width="64" height="64"></div>
+<div data-obstacle="ice_pillar"><img src="obstacles/ice_pillar.png" alt="" width="64" height="64"></div>
+<div data-obstacle="ice_pin"><img src="obstacles/ice_pin.png" alt="" width="64" height="64"></div>
+<div data-obstacle="ice_mover"><img src="obstacles/ice_mover.png" alt="" width="64" height="64"></div>
+<div data-obstacle="starry_pillar"><img src="obstacles/starry_pillar.png" alt="" width="64" height="64"></div>
+<div data-obstacle="starry_pin"><img src="obstacles/starry_pin.png" alt="" width="64" height="64"></div>
+<div data-obstacle="starry_mover"><img src="obstacles/starry_mover.png" alt="" width="64" height="64"></div>
+<div data-obstacle="thunder_pin"><img src="obstacles/thunder_pin.png" alt="" width="64" height="64"></div>
+<div data-growth-coin="sakura"><img src="./coin_08_sakura.png" alt="桜のコイン" width="64" height="64"></div>
+<div data-growth-coin="rare_flame"><img src="./rare_01_flame.png" alt="炎の剣士 ガルド" width="64" height="64"></div>
+<div data-growth-coin="rare_lightning"><img src="./rare_02_lightning.png" alt="雷の騎士 ライカ" width="64" height="64"></div>
+<div data-growth-coin="rare_moon"><img src="./rare_03_moon.png" alt="月夜の暗殺者 ノクシア" width="64" height="64"></div>
+<div data-growth-coin="rare_dragon"><img src="./rare_04_dragon.png" alt="竜の巫女 セイリュ" width="64" height="64"></div>
+<div data-growth-coin="rare_angel"><img src="./rare_05_angel.png" alt="天使 ルミエラ" width="64" height="64"></div>
+<div data-growth-coin="rare_cat"><img src="./rare_06_cat.png" alt="猫耳の魔法使い ミャオラ" width="64" height="64"></div>
+<div data-growth-coin="rare_candy"><img src="./rare_07_candy.png" alt="お菓子の姫 シュクレ" width="64" height="64"></div>
+<div data-growth-coin="rare_idol"><img src="./rare_08_idol.png" alt="星の歌姫 ステラ" width="64" height="64"></div>
+</div>
+<h1>コインフリッカー</h1>
+<div id="hud"></div>
+<div id="status" role="status" aria-live="polite">あなたの番</div>
+<div class="board"><div class="frame">
+<canvas id="game" width="656" height="790" aria-label="コインフリッカーの対戦フィールド"></canvas>
+</div></div>
+<div id="menu"></div>
+<p id="how">光っている自分のコインをつまみ、飛ばしたい方向と反対に引っ張って離そう。</p>
+<p>交互に弾いて勝負。開始時は正面がピンで囲まれています。横や後ろへ出して、小さなピンや紫に光る柱に当てながら相手を狙おう。強く正面から当てると自分も一緒に落ちやすいので、力加減に気をつけよう。フィールドの外に落ちると負けです。</p>
+<footer class="site-credit">© HABAKIRI WORKS</footer>
+</main>
+<script>
+(function(){
+"use strict";
+function setUI(ui){document.getElementById('status').textContent=ui.phase==='over'?(ui.winner==='player'?'あなたの勝ち！':'あなたの負け…'):ui.turn==='player'?'あなたの番':'相手の番';document.getElementById('game').style.cursor=ui.phase==='player'?'grab':'default';}
+"use strict";
+const TAU = Math.PI * 2;
+const friction = 0.952;
+const FIELD_CY = 384;
+const field = { cx: 400, cy: FIELD_CY, r: 300 };
+let FIELD_SCALE = field.r / 220;
+const VIEW_W = 656;
+const VIEW_H = 790;
+const VIEW_X = 72;
+const innerOffsets = [
+    { x: -150, y: 0 },
+    { x: 150, y: 0 },
+    { x: -180, y: -145 },
+    { x: 180, y: -145 },
+    { x: -180, y: 145 },
+    { x: 180, y: 145 },
+    { x: -95, y: -220 },
+    { x: 95, y: -220 },
+    { x: -95, y: 220 },
+    { x: 95, y: 220 }
+];
+// 開始位置のコインの正面を半円状に囲むピン。横と後ろは開いている
+const frontArcOffsets = [
+    { x: -59.89, y: 71.21 },
+    { x: -33.32, y: 49.69 },
+    { x: 0, y: 42 },
+    { x: 33.32, y: 49.69 },
+    { x: 59.89, y: 71.21 },
+    { x: -59.89, y: -71.21 },
+    { x: -33.32, y: -49.69 },
+    { x: 0, y: -42 },
+    { x: 33.32, y: -49.69 },
+    { x: 59.89, y: -71.21 }
+];
+// コインを追加するときは、この一覧と下の画像一覧に1件ずつ足す
+const playableCoins = [
+    { id: "original", name: "はじまりのコイン", file: "player-coin.png", unlockStage: 0, power: 0, weight: 0, grip: 0, note: "標準のコイン" },
+    { id: "wood", name: "木のコイン", file: "coin_01_wood.png", unlockStage: 1, power: 0, weight: 0, grip: 1, note: "木・止まりやすい" },
+    { id: "glass", name: "ガラスのコイン", file: "coin_02_glass.png", unlockStage: 2, power: 1, weight: 0, grip: -1, note: "ガラス・よく滑る" },
+    { id: "silver", name: "銀のコイン", file: "coin_03_silver.png", unlockStage: 3, power: 0, weight: 1, grip: 0, note: "銀・少し重い" },
+    { id: "gold", name: "金のコイン", file: "coin_04_gold.png", unlockStage: 4, power: -1, weight: 2, grip: 0, note: "金・最も重い" },
+    { id: "ice", name: "氷のコイン", file: "coin_05_ice.png", unlockStage: 5, power: 0, weight: 0, grip: -2, note: "氷・なめらかに滑る" },
+    { id: "gem", name: "宝石のコイン", file: "coin_06_gem.png", unlockStage: 6, power: 1, weight: 0, grip: 0, note: "宝石・少し強い" },
+    { id: "iron", name: "鉄のコイン", file: "coin_07_iron.png", unlockStage: 7, power: 0, weight: 1, grip: 1, note: "鉄・重くて止まりやすい" },
+    { id: "sakura", name: "桜のコイン", file: "coin_08_sakura.png", unlockStage: 8, power: 1, weight: -1, grip: 1, note: "桜・軽くて止まりやすい" },
+    { id: "rare_flame", name: "炎の剣士 ガルド", file: "rare_01_flame.png", unlockStage: 0, power: 4 / 3, weight: 0, grip: 0, note: "弾く力が強い", rare: true },
+    { id: "rare_lightning", name: "雷の騎士 ライカ", file: "rare_02_lightning.png", unlockStage: 0, power: 1, weight: -1, grip: -0.5, note: "軽くて速い", rare: true },
+    { id: "rare_moon", name: "月夜の暗殺者 ノクシア", file: "rare_03_moon.png", unlockStage: 0, power: 1 / 3, weight: 0, grip: 1.5, note: "止まりやすい", rare: true },
+    { id: "rare_dragon", name: "竜の巫女 セイリュ", file: "rare_04_dragon.png", unlockStage: 0, power: -2 / 3, weight: 2, grip: 0.5, note: "重くて押し出されにくい", rare: true },
+    { id: "rare_angel", name: "天使 ルミエラ", file: "rare_05_angel.png", unlockStage: 0, power: 1 / 3, weight: -0.5, grip: 0.5, note: "少し軽くて安定", rare: true },
+    { id: "rare_cat", name: "猫耳の魔法使い ミャオラ", file: "rare_06_cat.png", unlockStage: 0, power: 1 / 3, weight: 0, grip: 0, note: "柱や相手によく跳ね返る", rare: true, bounce: 0.1 },
+    { id: "rare_candy", name: "お菓子の姫 シュクレ", file: "rare_07_candy.png", unlockStage: 0, power: 1, weight: -0.5, grip: 1, note: "軽くて止まりやすい", rare: true },
+    { id: "rare_idol", name: "星の歌姫 ステラ", file: "rare_08_idol.png", unlockStage: 0, power: 1 / 3, weight: 0.5, grip: 0.5, note: "バランス型", rare: true }
+];
+const densePins = [...innerOffsets, { x: -75, y: -8 }, { x: 75, y: 8 }];
+const stageLayouts = [
+    { name: "はじまりの広場", note: "広くて障害物の少ないフィールド", radius: 322, pins: [], arcs: false, moving: [], ice: false, speed: 1 , thunder: [] },
+    { name: "小さなピン", note: "小さなピンが3本あります", radius: 316, pins: [innerOffsets[0], innerOffsets[1], { x: 0, y: 0 }], arcs: false, moving: [], ice: false, speed: 1 , thunder: [] },
+    { name: "ピンの林", note: "小さなピンが5本に増えました", radius: 310, pins: innerOffsets.slice(0, 4).concat([{ x: 0, y: 0 }]), arcs: false, moving: [], ice: false, speed: 1 , thunder: [] },
+    { name: "正面の守り", note: "正面のピンを避けて、横や後ろから狙おう", radius: 306, pins: innerOffsets.slice(0, 4), arcs: true, moving: [], ice: false, speed: 1 , thunder: [] },
+    { name: "まわる柱", note: "紫に光る柱が回り始めます", radius: 303, pins: innerOffsets.slice(0, 6), arcs: true, moving: [1], ice: false, speed: 0.8 , thunder: [] },
+    { name: "入り組んだ闘技場", note: "雷ピンに当たると、しびれる", radius: 300, pins: innerOffsets.slice(0, 8), arcs: true, moving: [1, 5], ice: false, speed: 1 , thunder: [{ x: 0, y: 0 }] },
+    { name: "密集した闘技場", note: "雷ピンに当たると、しびれる", radius: 300, pins: innerOffsets, arcs: true, moving: [1, 5], ice: false, speed: 1 , thunder: [{ x: 0, y: 0 }] },
+    { name: "せまい闘技場", note: "雷ピンが2つ。当たるとしびれる", radius: 278, pins: innerOffsets.slice(0, 6), arcs: true, moving: [1, 5], ice: false, speed: 1 , thunder: [{ x: -105, y: 0 }, { x: 105, y: 0 }] },
+    { name: "氷の競技場", note: "よく滑る氷の床と、雷ピン2つ", radius: 290, pins: innerOffsets.slice(0, 6), arcs: true, moving: [1, 5], ice: true, speed: 1 , thunder: [{ x: -105, y: 0 }, { x: 105, y: 0 }] },
+    { name: "星空の決戦場", note: "氷の床で柱が速く回り、雷ピンも", radius: 278, pins: densePins, arcs: true, moving: [1, 5], ice: true, speed: 1.6 , thunder: [{ x: -105, y: 0 }, { x: 105, y: 0 }] }
+];
+function stageLayout(stage) {
+    if (stage <= stageLayouts.length)
+        return stageLayouts[Math.max(0, stage - 1)];
+    // 11面以降は6〜10面を繰り返し、少しずつ柱の回転を速くする
+    const index = 5 + (stage - 11) % 5;
+    const cycle = Math.floor((stage - 11) / 5) + 1;
+    const base = stageLayouts[index];
+    return { ...base, speed: Math.min(2.2, base.speed * (1 + 0.1 * cycle)) };
+}
+let activeStage = stageLayouts[0];
+// ステージごとのフィールドの絵。1〜2草原、3〜4石、5〜6桜、7〜9氷、10星空（11面以降は6〜10面の繰り返しに合わせる）
+const fieldEdgeColors = { grass: "#2f4416", stone: "#07080c", sakura: "#9a5f66", ice: "#080d18", starry: "#03030d" };
+function stageTheme(stage) {
+    const n = stage <= stageLayouts.length ? Math.max(1, stage) : 6 + (stage - 11) % 5;
+    if (n <= 2) return "grass";
+    if (n <= 4) return "stone";
+    if (n <= 6) return "sakura";
+    if (n <= 9) return "ice";
+    return "starry";
+}
+// 絵の中の円：1024x1365、中心 (512, 682.5)、外周の半径 490
+const ART_CX = 512, ART_CY = 682.5, ART_R = 490;
+const THUNDER_R = 13;
+const STUN_SHOT = 0.6;
+const STUN_KEEP = 0.08;
+const SAVE_KEY = "habakiri-coin-flicker-growth-v1";
+const MAX_LEVEL = 10;
+const WIN_XP = 60;
+const LOSS_XP = 20;
+function freshProgress() {
+    return { level: 1, xp: 0, power: 0, weight: 0, grip: 0, stage: 1, wins: 0, losses: 0, selected: "original" };
+}
+let sessionProgress = freshProgress();
+let persistentProgress = false;
+let progressData = freshProgress();
+function xpNeeded(level) { return 60 + (level - 1) * 20; }
+function pendingChoices(p) { return Math.max(0, p.level - 1 - p.power - p.weight - p.grip); }
+function selectedCoin(p = progressData) {
+    return playableCoins.find((c) => c.id === p.selected && (c.unlockStage === 0 || p.stage > c.unlockStage)) ?? playableCoins[0];
+}
+function readProgress() {
+    persistentProgress = false;
+    try {
+        const storage = window.localStorage;
+        const raw = storage.getItem(SAVE_KEY);
+        storage.setItem(SAVE_KEY + "-check", "1");
+        storage.removeItem(SAVE_KEY + "-check");
+        persistentProgress = true;
+        if (!raw)
+            return freshProgress();
+        try {
+            const v = JSON.parse(raw);
+            if (!v || typeof v !== "object")
+                return freshProgress();
+            const num = (key, min, max, fallback) => {
+                const n = v[key];
+                return typeof n === "number" && Number.isFinite(n) ? Math.max(min, Math.min(max, Math.floor(n))) : fallback;
+            };
+            const p = freshProgress();
+            p.level = num("level", 1, MAX_LEVEL, 1);
+            p.xp = p.level === MAX_LEVEL ? 0 : num("xp", 0, xpNeeded(p.level) - 1, 0);
+            p.power = num("power", 0, 9, 0);
+            p.weight = num("weight", 0, 9, 0);
+            p.grip = num("grip", 0, 9, 0);
+            p.stage = num("stage", 1, 100000, 1);
+            p.wins = num("wins", 0, 10000000, 0);
+            p.losses = num("losses", 0, 10000000, 0);
+            p.selected = typeof v.selected === "string" ? v.selected : "original";
+            if (p.power + p.weight + p.grip > p.level - 1)
+                return freshProgress();
+            p.selected = selectedCoin(p).id;
+            return p;
+        }
+        catch {
+            return freshProgress();
+        }
+    }
+    catch {
+        persistentProgress = false;
+        return { ...sessionProgress };
+    }
+}
+function saveProgress() {
+    sessionProgress = { ...progressData };
+    if (!persistentProgress)
+        return;
+    try {
+        window.localStorage.setItem(SAVE_KEY, JSON.stringify(progressData));
+    }
+    catch {
+        persistentProgress = false;
+    }
+}
+function clearProgress() {
+    progressData = freshProgress();
+    sessionProgress = freshProgress();
+    try {
+        window.localStorage.removeItem(SAVE_KEY);
+    }
+    catch {
+        persistentProgress = false;
+    }
+    saveProgress();
+}
+function playerFactors(p = progressData) {
+    const material = selectedCoin(p);
+    return {
+        power: 1 + 0.03 * (p.power + material.power),
+        weight: 1 + 0.04 * (p.weight + material.weight),
+        grip: p.grip + material.grip
+    };
+}
+function cpuTier(stage) { return Math.max(1, Math.min(stage, 15)); }
+function paintGrowthRim(ctx, r, level, frame) {
+    if (level < 5)
+        return;
+    const gold = level >= 10;
+    ctx.save();
+    const g = ctx.createLinearGradient(-r, -r, r, r);
+    g.addColorStop(0, gold ? "#fff4b0" : "#ffffff");
+    g.addColorStop(0.3, gold ? "#c88a16" : "#77818f");
+    g.addColorStop(0.55, gold ? "#ffe16a" : "#eef3f8");
+    g.addColorStop(0.8, gold ? "#a86b08" : "#9aa4b2");
+    g.addColorStop(1, gold ? "#fff0a0" : "#ffffff");
+    circle(ctx, 0, 0, r - 2);
+    ctx.strokeStyle = g;
+    ctx.lineWidth = 7;
+    ctx.stroke();
+    ring(ctx, 0, 0, r + 1.5, gold ? "rgba(110,65,0,0.8)" : "rgba(55,65,80,0.8)", 1);
+    ring(ctx, 0, 0, r - 5.5, gold ? "rgba(255,245,190,0.8)" : "rgba(255,255,255,0.65)", 1);
+    if (gold) {
+        const a = (frame % 180) / 180 * TAU;
+        ctx.beginPath();
+        ctx.arc(0, 0, r - 2, a, a + 0.65);
+        ctx.strokeStyle = "rgba(255,255,255,0.85)";
+        ctx.lineWidth = 3;
+        ctx.lineCap = "round";
+        ctx.stroke();
+    }
+    ctx.restore();
+}
+function createOrbit() {
+    const edge = Array.from({ length: 8 }, (_, i) => {
+        const angle = -Math.PI / 2 + Math.PI / 8 + i * TAU / 8;
+        return {
+            x: field.cx + Math.cos(angle) * (activeStage.radius - 49),
+            y: field.cy + Math.sin(angle) * (activeStage.radius - 49),
+            r: 16,
+            base: angle,
+            kind: activeStage.moving.includes(i) ? "moving" : "fixed",
+            vx: 0,
+            vy: 0
+        };
+    });
+    const inner = activeStage.pins.map((p) => ({
+        x: field.cx + p.x, y: field.cy + p.y, r: 6, base: 0, kind: "inner", vx: 0, vy: 0
+    }));
+    const front = (activeStage.arcs ? frontArcOffsets : []).map((p) => ({
+        x: field.cx + p.x, y: field.cy + p.y, r: 5, base: 0, kind: "center", vx: 0, vy: 0
+    }));
+    const thunder = (activeStage.thunder ?? []).map((p) => ({
+        x: field.cx + p.x, y: field.cy + p.y, r: THUNDER_R, base: 0, kind: "thunder", vx: 0, vy: 0
+    }));
+    return { time: 0, obstacles: edge.concat(inner, front, thunder) };
+}
+const world = createOrbit();
+const pillars = world.obstacles;
+const ORBIT_FRAMES = 60 * 36;
+function movingRadius(orbit, angle) {
+    let nearest = TAU / 8;
+    orbit.obstacles.forEach((f) => {
+        if (f.kind !== "fixed")
+            return;
+        const diff = Math.abs(((angle - f.base) % TAU + TAU) % TAU);
+        nearest = Math.min(nearest, diff, TAU - diff);
+    });
+    // 固定の柱に近づくと少し内側を通り、重ならずに周回する
+    const t = Math.min(1, nearest / (TAU / 8));
+    return activeStage.radius - 300 + 191 + 60 * (0.5 - 0.5 * Math.cos(Math.PI * t));
+}
+function advanceOrbit(orbit) {
+    orbit.time += activeStage.speed;
+    orbit.obstacles.forEach((p) => {
+        if (p.kind !== "moving")
+            return;
+        const angle = p.base + (orbit.time % ORBIT_FRAMES) / ORBIT_FRAMES * TAU;
+        const radius = movingRadius(orbit, angle);
+        const x = field.cx + Math.cos(angle) * radius;
+        const y = field.cy + Math.sin(angle) * radius;
+        p.vx = x - p.x;
+        p.vy = y - p.y;
+        p.x = x;
+        p.y = y;
+    });
+}
+function cloneOrbit(orbit) {
+    return { time: orbit.time, attacker: orbit.attacker, obstacles: orbit.obstacles.map((p) => ({ ...p })) };
+}
+let activeStageNumber = 1;
+function resetOrbit() {
+    activeStageNumber = progressData.stage;
+    activeStage = stageLayout(activeStageNumber);
+    field.r = activeStage.radius;
+    FIELD_SCALE = field.r / 220;
+    const fresh = createOrbit();
+    world.time = 0;
+    delete world.attacker;
+    pillars.splice(0, pillars.length, ...fresh.obstacles);
+}
+function initialCoins() {
+    const f = playerFactors();
+    return [
+        { x: field.cx, y: field.cy + 118, vx: 0, vy: 0, r: 36, color: "#ff6b6b", owner: "player", out: false, fall: 0, fallX: 0, fallY: 0, mass: f.weight, grip: f.grip, powerFactor: f.power, ...(selectedCoin().bounce ? { bounce: selectedCoin().bounce } : {}) },
+        { x: field.cx, y: field.cy - 118, vx: 0, vy: 0, r: 36, color: "#4ecdc4", owner: "enemy", out: false, fall: 0, fallX: 0, fallY: 0, mass: 1 + 0.015 * (cpuTier(activeStageNumber) - 1), grip: 0, powerFactor: 1 }
+    ];
+}
+function step(coins, hit, orbit = world) {
+    coins.forEach((c) => {
+        if (c.out) {
+            c.fall = Math.min(1, c.fall + 1 / 24);
+            c.x += c.fallX;
+            c.y += c.fallY;
+            c.fallX *= 0.9;
+            c.fallY *= 0.9;
+            return;
+        }
+        c.x += c.vx;
+        c.y += c.vy;
+        // 中央寄りは止まりやすく、外側は滑りやすい
+        const fromCenter = Math.hypot(c.x - field.cx, c.y - field.cy);
+        const blend = Math.max(0, Math.min(1, (fromCenter - 150) / 82));
+        let drag = 0.947 + (friction - 0.947) * blend;
+        if (activeStage.ice)
+            drag = 1 - (1 - drag) * 0.8;
+        if (c.grip)
+            drag = 1 - (1 - drag) * (1 + 0.02 * c.grip);
+        c.vx *= drag;
+        c.vy *= drag;
+        if (Math.abs(c.vx) < 0.08)
+            c.vx = 0;
+        if (Math.abs(c.vy) < 0.08)
+            c.vy = 0;
+        orbit.obstacles.forEach((p) => {
+            const dx = c.x - p.x;
+            const dy = c.y - p.y;
+            const min = c.r + p.r;
+            if (dx * dx + dy * dy >= min * min)
+                return;
+            const dist = Math.hypot(dx, dy);
+            if (p.kind === "thunder") {
+                // 雷ピン：跳ね返らずにその場でほぼ止まり、「しびれ」状態になる
+                const tx = dist > 0 ? dx / dist : 1;
+                const ty = dist > 0 ? dy / dist : 0;
+                c.x = p.x + tx * (min + 0.01);
+                c.y = p.y + ty * (min + 0.01);
+                c.vx *= STUN_KEEP;
+                c.vy *= STUN_KEEP;
+                c.stun = true;
+                if (hit)
+                    hit(p.x + tx * p.r, p.y + ty * p.r, 8, "thunder");
+                return;
+            }
+            const nx = dist > 0 ? dx / dist : 1;
+            const ny = dist > 0 ? dy / dist : 0;
+            c.x = p.x + nx * min;
+            c.y = p.y + ny * min;
+            const moving = p.kind === "moving";
+            const vn = moving ? (c.vx - p.vx) * nx + (c.vy - p.vy) * ny : c.vx * nx + c.vy * ny;
+            if (vn < 0) {
+                const bounce = (p.kind === "center" ? 1.55 : p.kind === "inner" ? 1.85 : 1.8) + (c.bounce ?? 0);
+                c.vx -= bounce * vn * nx;
+                c.vy -= bounce * vn * ny;
+                if (hit)
+                    hit(p.x + nx * p.r, p.y + ny * p.r, Math.max(-vn, moving ? 2 : 0), "pillar");
+            }
+        });
+        const dist = Math.hypot(c.x - field.cx, c.y - field.cy);
+        if (dist > field.r) {
+            c.out = true;
+            c.fallX = c.vx * 0.25;
+            c.fallY = c.vy * 0.25;
+            c.vx = 0;
+            c.vy = 0;
+            if (hit)
+                hit(c.x, c.y, 6, "fall");
+        }
+    });
+    const a = coins[0], b = coins[1];
+    if (!a.out && !b.out) {
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < a.r + b.r && dist > 0) {
+            const nx = dx / dist, ny = dy / dist;
+            const overlap = a.r + b.r - dist;
+            const va = a.vx * nx + a.vy * ny;
+            const vb = b.vx * nx + b.vy * ny;
+            const impact = va - vb;
+            // 弾いた側は勢いが残って一緒に進みやすい。受ける側は少し重く、どちらの番でも同じ
+            const aAttacks = orbit.attacker ? orbit.attacker === a.owner : va >= -vb;
+            const weightA = (aAttacks ? 1 : 1.2) * (a.mass ?? 1);
+            const weightB = (aAttacks ? 1.2 : 1) * (b.mass ?? 1);
+            a.x -= nx * overlap * (weightB / (weightA + weightB));
+            a.y -= ny * overlap * (weightB / (weightA + weightB));
+            b.x += nx * overlap * (weightA / (weightA + weightB));
+            b.y += ny * overlap * (weightA / (weightA + weightB));
+            if (impact > 0) {
+                const impulse = (1 + 0.15 + (a.bounce ?? 0) + (b.bounce ?? 0)) * impact / (1 / weightA + 1 / weightB);
+                a.vx -= impulse / weightA * nx;
+                a.vy -= impulse / weightA * ny;
+                b.vx += impulse / weightB * nx;
+                b.vy += impulse / weightB * ny;
+                if (hit)
+                    hit((a.x + b.x) / 2, (a.y + b.y) / 2, impact, "coin");
+            }
+        }
+    }
+}
+function settled(coins) {
+    return coins.every((c) => c.out ? c.fall >= 1 : c.vx === 0 && c.vy === 0);
+}
+function pushIdleCoins(coins) {
+    const overlapping = (c) => pillars.some((p) => Math.hypot(c.x - p.x, c.y - p.y) < c.r + p.r - 0.001);
+    if (!coins.some((c) => !c.out && overlapping(c)))
+        return;
+    function free(c, other, x, y) {
+        if (Math.hypot(x - field.cx, y - field.cy) > field.r - 1)
+            return false;
+        for (const p of pillars) {
+            if (Math.hypot(x - p.x, y - p.y) < c.r + p.r - 0.001)
+                return false;
+        }
+        return other.out || Math.hypot(x - other.x, y - other.y) >= c.r + other.r - 0.001;
+    }
+    for (let i = 0; i < coins.length; i++) {
+        const c = coins[i], other = coins[1 - i];
+        if (c.out)
+            continue;
+        const p = pillars.find((o) => Math.hypot(c.x - o.x, c.y - o.y) < c.r + o.r - 0.001);
+        if (!p)
+            continue;
+        const dx = c.x - p.x, dy = c.y - p.y;
+        const dist = Math.hypot(dx, dy);
+        const nx = dist > 0 ? dx / dist : 1;
+        const ny = dist > 0 ? dy / dist : 0;
+        const min = c.r + p.r;
+        const x = p.x + nx * min, y = p.y + ny * min;
+        if (free(c, other, x, y)) {
+            c.x = x;
+            c.y = y;
+            c.vx = 0;
+            c.vy = 0;
+            continue;
+        }
+        // 端や別の障害物に挟まれたときは、近くの空いている内側へずらす
+        let found = false;
+        for (let distance = 2; distance <= 160 && !found; distance += 2) {
+            let bestScore = Infinity;
+            let best = null;
+            for (let k = 0; k < 24; k++) {
+                const a = k * TAU / 24;
+                const tx = c.x + Math.cos(a) * distance;
+                const ty = c.y + Math.sin(a) * distance;
+                if (!free(c, other, tx, ty))
+                    continue;
+                const score = Math.hypot(tx - field.cx, ty - field.cy);
+                if (score < bestScore) {
+                    bestScore = score;
+                    best = { x: tx, y: ty };
+                }
+            }
+            if (best) {
+                c.x = best.x;
+                c.y = best.y;
+                found = true;
+            }
+        }
+        c.vx = 0;
+        c.vy = 0;
+    }
+}
+function clearPath(a, b, radius, obstacles) {
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const len2 = dx * dx + dy * dy;
+    for (const p of obstacles) {
+        const t = len2 > 0 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len2)) : 0;
+        const x = a.x + dx * t - p.x;
+        const y = a.y + dy * t - p.y;
+        const min = radius + p.r;
+        if (x * x + y * y < min * min)
+            return false;
+    }
+    return true;
+}
+function openGaps(coin, obstacles) {
+    const edge = obstacles.filter((p) => p.kind !== "inner" && p.kind !== "center")
+        .map((p) => ((Math.atan2(p.y - field.cy, p.x - field.cx) % TAU) + TAU) % TAU)
+        .sort((a, b) => a - b);
+    const candidates = [];
+    edge.forEach((a, i) => {
+        const next = i + 1 < edge.length ? edge[i + 1] : edge[0] + TAU;
+        const width = next - a;
+        candidates.push(a + width / 2);
+        if (width > TAU / 10) {
+            candidates.push(a + width * 0.3, a + width * 0.7);
+        }
+    });
+    const gaps = [];
+    candidates.forEach((a) => {
+        const x = field.cx + Math.cos(a) * (field.r + 4);
+        const y = field.cy + Math.sin(a) * (field.r + 4);
+        if (clearPath(coin, { x, y }, coin.r, obstacles)) {
+            gaps.push({ x, y, distance: Math.hypot(x - coin.x, y - coin.y) });
+        }
+    });
+    return gaps.sort((a, b) => a.distance - b.distance);
+}
+function simulateCpu(coins, shot, delay) {
+    const sim = coins.map((c) => ({ ...c }));
+    const orbit = cloneOrbit(world);
+    for (let i = 0; i < delay; i++)
+        advanceOrbit(orbit);
+    orbit.attacker = "enemy";
+    const shotScale = sim[1].stun ? STUN_SHOT : 1;
+    sim[1].stun = false;
+    sim[1].vx = Math.cos(shot.angle) * shot.power * shotScale;
+    sim[1].vy = Math.sin(shot.angle) * shot.power * shotScale;
+    let touched = false;
+    let bounced = false;
+    let banked = false;
+    const hit = (_x, _y, _s, kind) => {
+        if (kind === "pillar" && !touched)
+            bounced = true;
+        if (kind === "coin" && !touched) {
+            touched = true;
+            banked = bounced;
+        }
+    };
+    for (let i = 0; i < (activeStage.ice ? 280 : 220); i++) {
+        advanceOrbit(orbit);
+        step(sim, hit, orbit);
+        if (settled(sim))
+            break;
+    }
+    return { sim, touched, banked };
+}
+function chooseCpuShot(coins, delay = 0) {
+    const player = coins[0], cpu = coins[1];
+    const direct = Math.atan2(player.y - cpu.y, player.x - cpu.x);
+    const future = cloneOrbit(world);
+    for (let i = 0; i < delay; i++)
+        advanceOrbit(future);
+    const gaps = openGaps(player, future.obstacles);
+    const nearest = gaps[0];
+    const radius = (c) => Math.hypot(c.x - field.cx, c.y - field.cy);
+    const candidates = [];
+    const add = (angle, power) => {
+        candidates.push({ angle, power });
+    };
+    // 相手のコインを、近い空き間へ押し出す角度を優先して試す
+    gaps.slice(0, 4).forEach((gap, index) => {
+        const len = Math.max(1, gap.distance);
+        const nx = (gap.x - player.x) / len;
+        const ny = (gap.y - player.y) / len;
+        const contact = player.r + cpu.r;
+        const ghost = { x: player.x - nx * contact, y: player.y - ny * contact };
+        const angle = Math.atan2(ghost.y - cpu.y, ghost.x - cpu.x);
+        const powers = index === 0 ? [8, 12, 16, 20, 24] : [12, 17, 22];
+        powers.forEach((power) => add(angle, power));
+        if (index === 0) {
+            add(angle - 0.08, 16);
+            add(angle + 0.08, 16);
+            add(angle - 0.08, 22);
+            add(angle + 0.08, 22);
+        }
+    });
+    for (const offset of [-0.6, -0.4, -0.25, -0.12, 0, 0.12, 0.25, 0.4, 0.6]) {
+        for (const power of [9, 15, 21])
+            add(direct + offset, power);
+    }
+    // 小さなピンや周囲の柱を使って、相手へ跳ね返す手を探す
+    future.obstacles.forEach((p) => {
+        const d = Math.hypot(p.x - cpu.x, p.y - cpu.y);
+        const range = cpu.r + p.r;
+        if (d <= range || d > 400)
+            return;
+        const angle = Math.atan2(p.y - cpu.y, p.x - cpu.x);
+        const span = Math.asin(Math.min(1, range / d));
+        add(angle - span * 0.55, 21);
+        add(angle + span * 0.55, 21);
+    });
+    for (let i = 0; i < 16; i++) {
+        const angle = direct + (i + 0.25) * TAU / 16;
+        add(angle, 13);
+        add(angle, 25);
+    }
+    // 跳ね返して当てる手や、安全な場所へ逃げる手
+    for (let i = 0; i < 12; i++) {
+        const angle = direct + (i + 0.5) * TAU / 12;
+        add(angle, 7);
+        if (i % 2 === 0)
+            add(angle, 16);
+    }
+    const tier = cpuTier(activeStageNumber);
+    if (tier > 6) {
+        const extra = Math.min(8, (tier - 6) * 2);
+        for (let i = 0; i < extra; i++) {
+            const side = i % 2 === 0 ? 1 : -1;
+            add(direct + side * (Math.floor(i / 2) + 1) * 0.07, i % 4 < 2 ? 13 : 23);
+        }
+    }
+    function evaluate(shot) {
+        const { sim, touched, banked } = simulateCpu(coins, shot, delay);
+        const p = sim[0], e = sim[1];
+        if (e.out)
+            return p.out ? -3000 : -2000;
+        let score = touched ? 30 + (banked ? 4 : 0) : 0;
+        if (p.out) {
+            score += 1000;
+        }
+        else {
+            const pd = radius(p);
+            score += pd * 0.22;
+            if (pd > 165 * FIELD_SCALE)
+                score += (pd - 165 * FIELD_SCALE) * 0.35;
+            if (nearest && touched) {
+                const len = Math.max(1, nearest.distance);
+                const nx = (nearest.x - player.x) / len;
+                const ny = (nearest.y - player.y) / len;
+                const progress = (p.x - player.x) * nx + (p.y - player.y) * ny;
+                score += Math.max(-100, Math.min(180, progress)) * 0.16;
+            }
+        }
+        // 次の攻撃につなげやすい位置を選ぶ
+        if (!p.out) {
+            const separation = Math.hypot(p.x - e.x, p.y - e.y);
+            score -= Math.abs(separation - 115) * 0.07;
+        }
+        const ed = radius(e);
+        score -= ed * 0.16;
+        if (ed > 150 * FIELD_SCALE)
+            score -= (ed - 150 * FIELD_SCALE) * 0.65;
+        if (ed > 195 * FIELD_SCALE)
+            score -= (ed - 195 * FIELD_SCALE) * 1.5;
+        return score;
+    }
+    // 序盤のCPUは試す手を少なくし、ステージが進むほど広く探す
+    const searchRatio = tier >= 6 ? 1 : [0, 0.3, 0.4, 0.5, 0.65, 0.8][tier];
+    const searched = searchRatio === 1 ? candidates : candidates.filter((_shot, i) => Math.floor((i + 1) * searchRatio) > Math.floor(i * searchRatio));
+    const ranked = searched.map((shot) => ({ shot, score: evaluate(shot) }))
+        .sort((a, b) => b.score - a.score);
+    // 細かく狙いを調整する
+    const refined = ranked.slice();
+    ranked.slice(0, 2).forEach((entry) => {
+        for (const da of [-0.05, 0.05]) {
+            const shot = { angle: entry.shot.angle + da, power: entry.shot.power };
+            refined.push({ shot, score: evaluate(shot) });
+        }
+        for (const dp of [-2, 2]) {
+            const shot = { angle: entry.shot.angle, power: Math.max(4, Math.min(26, entry.shot.power + dp)) };
+            refined.push({ shot, score: evaluate(shot) });
+        }
+    });
+    refined.sort((a, b) => b.score - a.score);
+    // 跳ね返りは角度で結果が変わりやすいので、上位の手をさらに細かく調整する
+    const fineBase = refined[0].shot;
+    for (const da of [-0.025, 0.025]) {
+        const shot = { angle: fineBase.angle + da, power: fineBase.power };
+        refined.push({ shot, score: evaluate(shot) });
+    }
+    refined.sort((a, b) => b.score - a.score);
+    let chosen = refined[0];
+    // 少しだけ別の手を選ぶことがあり、勝てる余地を残す
+    const alternativeChance = tier <= 6 ? 0.5 - (tier - 1) * 0.064 : Math.max(0.04, 0.18 - (tier - 6) * 0.02);
+    if (Math.random() < alternativeChance) {
+        const alternatives = refined.filter((entry) => entry.score > -1000 && entry.score >= refined[0].score - 35).slice(0, 6);
+        if (alternatives.length > 1)
+            chosen = alternatives[1 + Math.floor(Math.random() * (alternatives.length - 1))];
+    }
+    const cpuPowerNoise = tier <= 6 ? 0.24 - (tier - 1) * 0.024 : Math.max(0.04, 0.12 - (tier - 6) * 0.01);
+    const noisy = {
+        angle: chosen.shot.angle + (Math.random() - 0.5) * (tier <= 6 ? 0.40 - (tier - 1) * 0.04 : Math.max(0.07, 0.20 - (tier - 6) * 0.016)),
+        power: Math.max(4, Math.min(26, chosen.shot.power * (1 - cpuPowerNoise / 2 + Math.random() * cpuPowerNoise)))
+    };
+    const result = simulateCpu(coins, noisy, delay);
+    if (!result.sim[1].out)
+        return noisy;
+    // 誤差で自分が落ちる場合は、誤差を小さくしてもう一度確かめる
+    const smaller = {
+        angle: chosen.shot.angle + (noisy.angle - chosen.shot.angle) * 0.25,
+        power: chosen.shot.power
+    };
+    if (!simulateCpu(coins, smaller, delay).sim[1].out)
+        return smaller;
+    return chosen.shot;
+}
+function seeded(seed) {
+    let s = seed;
+    return () => {
+        s = (s * 16807) % 2147483647;
+        return (s - 1) / 2147483646;
+    };
+}
+function circle(ctx, x, y, r) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, TAU);
+}
+function ring(ctx, x, y, r, color, width) {
+    circle(ctx, x, y, r);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.stroke();
+}
+function getArtImage(attr, name) {
+    const holder = document.querySelector('#assets [data-' + attr + '="' + name + '"] img');
+    return holder && holder.complete && holder.naturalWidth > 0 ? holder : null;
+}
+function paintArena(ctx) {
+    const { cx, cy, r } = field;
+    const theme = stageTheme(activeStageNumber);
+    ctx.save();
+    const img = getArtImage("field", theme);
+    ctx.fillStyle = fieldEdgeColors[theme];
+    ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+    if (img) {
+        // 絵の外周の円（半径490）が、物理の場外ライン（field.r）とぴったり重なるように描く
+        const s = r / ART_R;
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(img, cx - VIEW_X - ART_CX * s, cy - ART_CY * s, img.naturalWidth * s, img.naturalHeight * s);
+    }
+    else {
+        const g = ctx.createRadialGradient(cx - VIEW_X, cy, r * 0.1, cx - VIEW_X, cy, r);
+        g.addColorStop(0, "#3d5f78");
+        g.addColorStop(1, "#1b3148");
+        ctx.fillStyle = g;
+        circle(ctx, cx - VIEW_X, cy, r);
+        ctx.fill();
+    }
+    ctx.restore();
+}
+// 障害物の絵：当たり判定の半径は絵の幅の40%なので、描く幅 = 半径 / 0.4、中心は当たり判定の中心
+function paintObstacle(ctx, p, frame, theme) {
+    const sprite = p.kind === "thunder" ? getArtImage("obstacle", "thunder_pin")
+        : getArtImage("obstacle", theme + "_" + (p.kind === "moving" ? "mover" : p.kind === "fixed" ? "pillar" : "pin"));
+    if (!sprite) {
+        if (p.kind === "moving")
+            paintScaledPillar(ctx, p, frame);
+        else if (p.kind === "inner" || p.kind === "center")
+            paintSmallPin(ctx, p.x, p.y, p.r, frame, p.kind === "center");
+        else if (p.kind === "thunder") {
+            ctx.save();
+            const g = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, p.r);
+            g.addColorStop(0, "#fff7b0");
+            g.addColorStop(0.5, "#ffd23a");
+            g.addColorStop(1, "#3a7bff");
+            ctx.fillStyle = g;
+            circle(ctx, p.x, p.y, p.r);
+            ctx.fill();
+            ctx.restore();
+        }
+        else
+            paintScaledPillar(ctx, p, frame);
+        return;
+    }
+    const w = p.r / 0.4;
+    ctx.save();
+    if (p.kind === "thunder") {
+        const pulse = 0.5 + 0.5 * Math.sin(frame * 0.12);
+        ctx.shadowColor = "rgba(255,225,90," + (0.55 + 0.35 * pulse) + ")";
+        ctx.shadowBlur = 10 + pulse * 8;
+    }
+    else {
+        ctx.shadowColor = "rgba(0,0,0,0.45)";
+        ctx.shadowBlur = Math.max(3, p.r * 0.35);
+        ctx.shadowOffsetY = Math.max(2, p.r * 0.22);
+    }
+    ctx.drawImage(sprite, p.x - w / 2, p.y - w / 2, w, w);
+    ctx.restore();
+}
+function paintPillar(ctx, x, y, r) {
+    ctx.save();
+    ctx.fillStyle = "rgba(5,10,25,0.42)";
+    ctx.shadowColor = "rgba(0,0,0,0.55)";
+    ctx.shadowBlur = 10;
+    ctx.beginPath();
+    ctx.ellipse(x + 7, y + 12, r + 7, r + 1, 0.2, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+    ctx.save();
+    // 台座
+    const foot = ctx.createLinearGradient(x - r - 5, 0, x + r + 5, 0);
+    foot.addColorStop(0, "#5d432d");
+    foot.addColorStop(0.3, "#f4d68d");
+    foot.addColorStop(0.6, "#b9853c");
+    foot.addColorStop(1, "#59402e");
+    ctx.fillStyle = foot;
+    circle(ctx, x, y + 6, r + 4);
+    ctx.fill();
+    const body = ctx.createLinearGradient(x - r, 0, x + r, 0);
+    body.addColorStop(0, "#625a58");
+    body.addColorStop(0.22, "#d9cbb0");
+    body.addColorStop(0.42, "#fff4d8");
+    body.addColorStop(0.72, "#b9a88e");
+    body.addColorStop(1, "#514653");
+    ctx.fillStyle = body;
+    ctx.beginPath();
+    ctx.ellipse(x, y + 2, r, r * 0.85, 0, 0, TAU);
+    ctx.fill();
+    ctx.fillRect(x - r, y - 13, r * 2, 15);
+    for (let i = -2; i <= 2; i++) {
+        ctx.beginPath();
+        ctx.moveTo(x + i * 6, y - 10);
+        ctx.lineTo(x + i * 6, y + 8 - Math.abs(i) * 2);
+        ctx.strokeStyle = "rgba(85,65,55,0.25)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+    }
+    ctx.fillStyle = foot;
+    ctx.beginPath();
+    ctx.ellipse(x, y - 13, r + 2, r * 0.88 + 2, 0, 0, TAU);
+    ctx.fill();
+    const top = ctx.createRadialGradient(x - 7, y - 21, 2, x, y - 14, r + 2);
+    top.addColorStop(0, "#fffbea");
+    top.addColorStop(0.45, "#eadfc5");
+    top.addColorStop(1, "#a8957d");
+    ctx.fillStyle = top;
+    ctx.beginPath();
+    ctx.ellipse(x, y - 15, r - 2, r * 0.83, 0, 0, TAU);
+    ctx.fill();
+    const gem = ctx.createRadialGradient(x - 2, y - 18, 1, x, y - 15, 9);
+    gem.addColorStop(0, "#d5ffff");
+    gem.addColorStop(0.35, "#62cbd2");
+    gem.addColorStop(1, "#17647f");
+    ctx.fillStyle = gem;
+    ctx.beginPath();
+    ctx.ellipse(x, y - 15, 8, 7, 0, 0, TAU);
+    ctx.fill();
+    ctx.strokeStyle = "#c99c4c";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+}
+function paintScaledPillar(ctx, p, frame) {
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.scale(p.r / 20, p.r / 20);
+    if (p.kind === "moving")
+        paintMovingPillar(ctx, 0, 0, 20, frame);
+    else
+        paintPillar(ctx, 0, 0, 20);
+    ctx.restore();
+}
+function radiusOf(p) {
+    return Math.hypot(p.x - field.cx, p.y - field.cy);
+}
+function paintMovingPillar(ctx, x, y, r, frame) {
+    ctx.save();
+    const pulse = 0.5 + 0.5 * Math.sin(frame * 0.08);
+    const glow = ctx.createRadialGradient(x, y - 8, 4, x, y - 8, r + 22);
+    glow.addColorStop(0, "rgba(255,120,230," + (0.55 + pulse * 0.2) + ")");
+    glow.addColorStop(0.5, "rgba(205,90,255,0.28)");
+    glow.addColorStop(1, "rgba(160,70,255,0)");
+    ctx.fillStyle = glow;
+    circle(ctx, x, y - 8, r + 22);
+    ctx.fill();
+    ctx.fillStyle = "rgba(5,10,25,0.42)";
+    ctx.beginPath();
+    ctx.ellipse(x + 6, y + 11, r + 5, r, 0.2, 0, TAU);
+    ctx.fill();
+    const metal = ctx.createLinearGradient(x - r - 4, 0, x + r + 4, 0);
+    metal.addColorStop(0, "#4e2b70");
+    metal.addColorStop(0.3, "#f6c8ff");
+    metal.addColorStop(0.6, "#a45bc7");
+    metal.addColorStop(1, "#42245f");
+    ctx.fillStyle = metal;
+    circle(ctx, x, y + 6, r + 4);
+    ctx.fill();
+    const body = ctx.createLinearGradient(x - r, 0, x + r, 0);
+    body.addColorStop(0, "#49305f");
+    body.addColorStop(0.25, "#b88bd0");
+    body.addColorStop(0.45, "#f1d8ff");
+    body.addColorStop(0.75, "#86599f");
+    body.addColorStop(1, "#39264f");
+    ctx.fillStyle = body;
+    ctx.beginPath();
+    ctx.ellipse(x, y + 2, r, r * 0.85, 0, 0, TAU);
+    ctx.fill();
+    ctx.fillRect(x - r, y - 13, r * 2, 15);
+    ctx.fillStyle = metal;
+    ctx.beginPath();
+    ctx.ellipse(x, y - 13, r + 2, r * 0.88 + 2, 0, 0, TAU);
+    ctx.fill();
+    ctx.fillStyle = "#51316f";
+    ctx.beginPath();
+    ctx.ellipse(x, y - 15, r - 2, r * 0.83, 0, 0, TAU);
+    ctx.fill();
+    const gem = ctx.createRadialGradient(x - 3, y - 22, 1, x, y - 17, 14);
+    gem.addColorStop(0, "#ffffff");
+    gem.addColorStop(0.3, "#ffc4f2");
+    gem.addColorStop(0.7, "#f06bd0");
+    gem.addColorStop(1, "#a42da8");
+    ctx.shadowColor = "#ff7ce6";
+    ctx.shadowBlur = 12 + pulse * 10;
+    ctx.fillStyle = gem;
+    ctx.beginPath();
+    ctx.ellipse(x, y - 17, 11, 12, 0, 0, TAU);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "#ffe3fa";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    for (let i = 0; i < 3; i++) {
+        const a = frame * 0.045 + i * TAU / 3;
+        const sx = x + Math.cos(a) * (r + 8);
+        const sy = y - 12 + Math.sin(a) * (r * 0.65 + 3);
+        ctx.fillStyle = "#fff0ff";
+        circle(ctx, sx, sy, 1.8 + (i === 0 ? 0.8 : 0));
+        ctx.fill();
+    }
+    ctx.restore();
+}
+function paintSmallPin(ctx, x, y, r, frame, center) {
+    ctx.save();
+    ctx.fillStyle = "rgba(5,10,25,0.48)";
+    ctx.beginPath();
+    ctx.ellipse(x + 2, y + 4, r + 2, r * 0.8, 0, 0, TAU);
+    ctx.fill();
+    if (center) {
+        ctx.strokeStyle = "rgba(150,245,235," + (0.65 + 0.2 * Math.sin(frame * 0.06)) + ")";
+        ctx.lineWidth = 2;
+        circle(ctx, x, y, r + 6);
+        ctx.stroke();
+    }
+    const pin = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, 0.5, x, y, r + 1);
+    pin.addColorStop(0, "#fffbe0");
+    pin.addColorStop(0.35, center ? "#9ff0e5" : "#ffe58c");
+    pin.addColorStop(0.75, center ? "#36aaa8" : "#eda83d");
+    pin.addColorStop(1, center ? "#185c70" : "#8d5125");
+    ctx.fillStyle = pin;
+    circle(ctx, x, y, r);
+    ctx.fill();
+    ctx.strokeStyle = center ? "#d9fff5" : "#ffeec0";
+    ctx.lineWidth = 1.2;
+    circle(ctx, x, y, r);
+    ctx.stroke();
+    ctx.restore();
+}
+const initialUI = { phase: "player", turn: "player", winner: null, both: false, round: 1 };
+function App() {
+    const canvasRef = { current: document.getElementById('game') };
+    const assetsRef = { current: document.getElementById('assets') };
+    const hudRef = { current: document.getElementById('hud') };
+    const menuRef = { current: document.getElementById('menu') };
+    const restartRef = { current: null };
+    const canvas = canvasRef.current;
+    if (!canvas)
+        return;
+    const context = canvas.getContext("2d");
+    if (!context)
+        return;
+    const ctx = context;
+    const background = document.createElement("canvas");
+    background.width = VIEW_W;
+    background.height = VIEW_H;
+    const bgCtx = background.getContext("2d");
+    progressData = readProgress();
+    resetOrbit();
+    let activeCoinId = selectedCoin().id;
+    let paintedStage = -1;
+    let paintedTheme = "";
+    let paintedReady = false;
+    function artReady() {
+        return !!getArtImage("field", stageTheme(activeStageNumber));
+    }
+    let coins = initialCoins();
+    let state = { ...initialUI };
+    let activePointer = null;
+    let origin = null;
+    let pull = { x: 0, y: 0 };
+    let cpuWait = 0;
+    let frame = 0;
+    let bannerAge = 0;
+    let shake = 0;
+    let animation = 0;
+    let sparks = [];
+    let trails = [];
+    let cpuAim = null;
+    function setGameState(next) {
+        state = next;
+        setUI(next);
+    }
+    let menuView = "title";
+    let played = false;
+    let growthReturn = "title";
+    let resetReturn = "title";
+    let intro = 150;
+    let lastReward = { xp: 0, stage: 1, unlocked: "" };
+    function el(tag, text, css, parent) {
+        const node = document.createElement(tag);
+        if (text)
+            node.textContent = text;
+        node.style.cssText = css;
+        if (parent)
+            parent.appendChild(node);
+        return node;
+    }
+    function addButton(parent, text, action, primary = false, id = "") {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = text;
+        if (id)
+            b.dataset.action = id;
+        b.style.cssText = "font-family:inherit;font-size:15px;font-weight:700;min-height:44px;padding:9px 14px;border-radius:12px;cursor:pointer;touch-action:manipulation;box-sizing:border-box;" +
+            (primary ? "border:1px solid #fff0b8;background:linear-gradient(180deg,#ffe9a8,#e5b45b);color:#38240f;" : "border:1px solid #8d7da8;background:#302746;color:#fff4d9;");
+        b.addEventListener("click", action);
+        parent.appendChild(b);
+        return b;
+    }
+    function column(parent, gap = 10) {
+        return el("div", "", "display:flex;flex-direction:column;gap:" + gap + "px;", parent);
+    }
+    function row(parent) {
+        return el("div", "", "display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;", parent);
+    }
+    function progressBar(parent, compact = false) {
+        const p = progressData;
+        const box = el("div", "", "flex:1;min-width:0;text-align:left;", parent);
+        box.dataset.role = "xp";
+        const top = el("div", "", "display:flex;justify-content:space-between;gap:6px;font-size:" + (compact ? "12px" : "14px") + ";margin-bottom:3px;font-weight:700;", box);
+        el("span", "Lv. " + p.level + (p.level === MAX_LEVEL ? "（最大）" : ""), "", top);
+        el("span", p.level === MAX_LEVEL ? "経験値 MAX" : "経験値 " + p.xp + " / " + xpNeeded(p.level), "font-weight:400;color:#e2d8ef;", top);
+        const ratio = p.level === MAX_LEVEL ? 1 : p.xp / xpNeeded(p.level);
+        const bar = el("div", "", "height:" + (compact ? "6px" : "8px") + ";background:#3b3150;border-radius:8px;overflow:hidden;", box);
+        bar.setAttribute("role", "progressbar");
+        bar.setAttribute("aria-label", "経験値");
+        bar.setAttribute("aria-valuemin", "0");
+        bar.setAttribute("aria-valuemax", String(p.level === MAX_LEVEL ? 1 : xpNeeded(p.level)));
+        bar.setAttribute("aria-valuenow", String(p.level === MAX_LEVEL ? 1 : p.xp));
+        el("div", "", "height:100%;width:" + (ratio * 100) + "%;background:linear-gradient(90deg,#8be0b0,#ffe18b);", bar);
+    }
+    function coinPreview(parent, coin, size) {
+        const cv = document.createElement("canvas");
+        const rareExtra = coin.rare ? Math.ceil(size * 0.1) : 0;
+        cv.width = (size + rareExtra * 2) * 2;
+        cv.height = (size + rareExtra * 2) * 2;
+        cv.style.cssText = "display:block;width:" + (size + rareExtra * 2) + "px;height:" + (size + rareExtra * 2) + "px;margin:0 auto;flex:none;";
+        cv.setAttribute("role", "img");
+        cv.setAttribute("aria-label", coin.name);
+        const c = cv.getContext("2d");
+        if (c) {
+            c.scale(2, 2);
+            c.translate(size / 2 + rareExtra, size / 2 + rareExtra);
+            const r = size / 2 - 3;
+            const img = getCoinImage(coin.id);
+            if (img)
+                c.drawImage(img, -r * (coin.rare ? 1.15 : 1), -r * (coin.rare ? 1.15 : 1), r * 2 * (coin.rare ? 1.15 : 1), r * 2 * (coin.rare ? 1.15 : 1));
+            else {
+                c.fillStyle = "#8b5724";
+                circle(c, 0, 0, r);
+                c.fill();
+            }
+            if (coin.id === progressData.selected)
+                paintGrowthRim(c, r, progressData.level, 25);
+        }
+        parent.appendChild(cv);
+        return cv;
+    }
+    function stageLabel(stage) {
+        return "ステージ" + stage + " " + stageLayout(stage).name;
+    }
+    function pct(n) {
+        const v = Math.round((n - 1) * 100);
+        return (v > 0 ? "+" : "") + v + "%";
+    }
+    function gripText(p) {
+        const f = playerFactors(p);
+        return pct(1 + 0.02 * f.grip);
+    }
+    function openGrowth() {
+        if (menuView === "title" || menuView === "result" || menuView === "levelup")
+            growthReturn = menuView;
+        menuView = "growth";
+        renderMenu();
+    }
+    function startMatch() {
+        if (pendingChoices(progressData) > 0) {
+            menuView = "levelup";
+            renderMenu();
+            return;
+        }
+        reset();
+    }
+    function chooseStat(key) {
+        if (pendingChoices(progressData) <= 0)
+            return;
+        progressData[key]++;
+        saveProgress();
+        if (pendingChoices(progressData) === 0)
+            menuView = state.phase === "over" ? "result" : "title";
+        renderMenu();
+    }
+    function renderMenu() {
+        const hud = hudRef.current;
+        const menu = menuRef.current;
+        if (!hud || !menu)
+            return;
+        hud.replaceChildren();
+        hud.style.cssText = "width:min(100%,680px);box-sizing:border-box;margin:0 0 8px;padding:7px 10px;border:1px solid #6d5988;border-radius:12px;background:#211b38;display:flex;align-items:center;gap:12px;";
+        const shownStage = state.phase === "over" ? lastReward.stage : progressData.stage;
+        const stageBox = el("div", "", "flex:none;text-align:left;", hud);
+        el("div", "ステージ " + shownStage, "font-size:15px;font-weight:800;color:#ffe4a3;white-space:nowrap;", stageBox);
+        el("div", stageLayout(shownStage).name, "font-size:11px;color:#d5cce3;white-space:nowrap;", stageBox);
+        progressBar(hud, true);
+        const oldScroll = menu.getAttribute("data-view") === menuView ? menu.scrollTop : 0;
+        menu.replaceChildren();
+        menu.setAttribute("data-view", menuView);
+        menu.style.cssText = menuView === "play"
+            ? "display:none;"
+            : "position:fixed;inset:0;z-index:20;display:flex;justify-content:center;align-items:flex-start;overflow-y:auto;box-sizing:border-box;padding:24px 12px;background:rgba(8,7,24,0.78);touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;";
+        if (menuView === "play")
+            return;
+        const panel = el("div", "", "position:relative;width:min(100%,440px);margin:auto;box-sizing:border-box;padding:20px 16px;border-radius:20px;text-align:center;background:linear-gradient(160deg,#30264b,#19152f);border:2px solid #e8c77e;box-shadow:0 10px 35px rgba(0,0,0,.65);color:#fff4d9;flex:none;", menu);
+        panel.setAttribute("role", "dialog");
+        panel.setAttribute("aria-modal", "true");
+        const heading = (text, color = "#ffe4a3") => {
+            panel.setAttribute("aria-label", text);
+            return el("div", text, "font-size:27px;font-weight:800;line-height:1.3;margin-bottom:10px;color:" + color + ";", panel);
+        };
+        const text = (parent, value, small = false) => el("div", value, "font-size:" + (small ? "12px" : "14px") + ";line-height:1.6;color:" + (small ? "#d5cce3" : "#fff4d9") + ";margin:4px 0 10px;", parent);
+        const p = progressData;
+        if (menuView === "title") {
+            heading("コインフリッカー");
+            coinPreview(panel, selectedCoin(), 112);
+            el("div", selectedCoin().name, "font-size:14px;margin:6px 0 14px;", panel);
+            progressBar(panel);
+            el("div", stageLabel(p.stage), "font-size:21px;font-weight:800;color:#ffe4a3;margin:16px 0 4px;", panel);
+            text(panel, stageLayout(p.stage).note);
+            const actions = column(panel);
+            addButton(actions, pendingChoices(p) > 0 ? "強化を選んで続ける" : p.wins + p.losses > 0 ? "続きから遊ぶ" : "ゲームスタート", startMatch, true, "start");
+            addButton(actions, "育成", openGrowth, false, "growth");
+            text(panel, persistentProgress ? "進行状況はこのブラウザに自動保存されます。" : "この画面では保存できないため、進行状況は開いている間だけ残ります。", true);
+            const foot = row(panel);
+            const rb = addButton(foot, "データをリセット", () => { resetReturn = "title"; menuView = "reset"; renderMenu(); }, false, "reset");
+            rb.style.fontSize = "12px";
+        }
+        else if (menuView === "levelup") {
+            if (state.phase === "over")
+                text(panel, (state.winner === "player" ? "あなたの勝ち！" : "あなたの負け…") + "　経験値 +" + lastReward.xp);
+            heading("レベルアップ！ Lv. " + p.level);
+            text(panel, "上げる能力を1つ選ぼう。" + (pendingChoices(p) > 1 ? "（あと" + pendingChoices(p) + "回）" : ""));
+            const choices = column(panel);
+            const options = [
+                { key: "power", name: "パワー", desc: "弾く力が3%上がります" },
+                { key: "weight", name: "重さ", desc: "重さが4%上がり、押し出されにくくなります" },
+                { key: "grip", name: "グリップ", desc: "少し早く止まるようになります" }
+            ];
+            options.forEach((o) => {
+                const b = addButton(choices, "", () => chooseStat(o.key), false, "stat-" + o.key);
+                b.style.textAlign = "left";
+                b.style.padding = "12px 14px";
+                el("div", o.name + "　" + p[o.key] + " → " + (p[o.key] + 1), "font-size:18px;color:#ffe4a3;", b);
+                el("div", o.desc, "font-size:13px;font-weight:400;margin-top:3px;line-height:1.5;", b);
+            });
+        }
+        else if (menuView === "result") {
+            const won = state.winner === "player";
+            heading(won ? "あなたの勝ち！" : "あなたの負け…", won ? "#ffe58a" : "#ffc0dc");
+            text(panel, state.both ? "両方のコインが落ちたため、弾いた側の負けです" : won ? "相手のコインがフィールドから落ちました" : "あなたのコインがフィールドから落ちました");
+            el("div", lastReward.xp > 0 ? "経験値 +" + lastReward.xp : "最高レベルです", "font-size:20px;font-weight:800;color:#8be0b0;margin-bottom:10px;", panel);
+            progressBar(panel);
+            if (lastReward.unlocked) {
+                const unlocked = playableCoins.find((c) => c.id === lastReward.unlocked);
+                if (unlocked) {
+                    const box = el("div", "", "margin-top:14px;padding:10px;border:1px solid #8d7da8;border-radius:12px;display:flex;align-items:center;gap:12px;text-align:left;", panel);
+                    const img = getCoinImage(unlocked.id);
+                    if (img) {
+                        const cv = document.createElement("canvas");
+                        cv.width = 96;
+                        cv.height = 96;
+                        cv.style.cssText = "width:48px;height:48px;flex:none;";
+                        cv.getContext("2d")?.drawImage(img, 0, 0, 96, 96);
+                        box.appendChild(cv);
+                    }
+                    el("div", "新しいコインが使えるようになりました！\n" + unlocked.name + "（育成画面で選べます）", "font-size:13px;line-height:1.6;white-space:pre-line;", box);
+                }
+            }
+            el("div", (won ? "次は " : "再挑戦 ") + stageLabel(p.stage), "font-size:18px;font-weight:800;color:#ffe4a3;margin:16px 0 4px;", panel);
+            text(panel, stageLayout(p.stage).note, true);
+            const actions = column(panel, 8);
+            addButton(actions, won ? "次のステージへ" : "もう一度", startMatch, true, "next");
+            addButton(actions, "育成", openGrowth, false, "growth");
+            addButton(actions, "タイトルへ", () => {
+                played = false;
+                reset();
+                menuView = "title";
+                renderMenu();
+            }, false, "title");
+        }
+        else if (menuView === "growth") {
+            heading("育成");
+            coinPreview(panel, selectedCoin(), 92);
+            el("div", selectedCoin().name, "font-size:16px;font-weight:700;margin:5px 0 12px;", panel);
+            progressBar(panel);
+            el("div", stageLabel(p.stage) + "　｜　" + p.wins + "勝 " + p.losses + "敗", "font-size:13px;margin:10px 0 12px;color:#d5cce3;", panel);
+            const f = playerFactors();
+            const stats = column(panel, 6);
+            const rows = [
+                ["パワー", String(p.power), pct(f.power), "弾く力"],
+                ["重さ", String(p.weight), pct(f.weight), "押し出されにくさ"],
+                ["グリップ", String(p.grip), gripText(p), "止まりやすさ"]
+            ];
+            rows.forEach((r) => {
+                const line = el("div", "", "display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;background:#ffffff0d;border-radius:10px;text-align:left;", stats);
+                const left = el("div", "", "", line);
+                el("div", r[0], "font-size:15px;font-weight:700;", left);
+                el("div", r[3], "font-size:12px;color:#d5cce3;", left);
+                const right = el("div", "", "text-align:right;", line);
+                el("div", r[2], "font-size:17px;font-weight:800;color:#ffe4a3;", right);
+                el("div", "強化 " + r[1] + "回", "font-size:12px;color:#d5cce3;", right);
+            });
+            text(panel, "表示は育成とコインの素材を合わせた効果です。1回の強化で能力が少しだけ上がります。", true);
+            text(panel, p.level >= 10 ? "コインの縁：金" : p.level >= 5 ? "コインの縁：銀（Lv.10で金）" : "コインの縁：通常（Lv.5で銀、Lv.10で金）");
+            if (pendingChoices(p) > 0) {
+                const b = addButton(panel, "強化を選ぶ", () => { menuView = "levelup"; renderMenu(); }, true, "pending");
+                b.style.width = "100%";
+                b.style.marginBottom = "10px";
+            }
+            el("div", "コインを選ぶ", "font-size:18px;font-weight:800;color:#ffe4a3;margin:16px 0 4px;", panel);
+            text(panel, "ステージ1〜8に勝利すると、新しいコインが1枚ずつ増えます。", true);
+            const grid = el("div", "", "display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:16px;", panel);
+            playableCoins.filter((coin) => !coin.rare).forEach((coin) => {
+                const unlocked = coin.unlockStage === 0 || p.stage > coin.unlockStage;
+                const selected = selectedCoin().id === coin.id;
+                const b = addButton(grid, "", () => {
+                    if (!unlocked)
+                        return;
+                    progressData.selected = coin.id;
+                    saveProgress();
+                    renderMenu();
+                }, false, "coin-" + coin.id);
+                b.disabled = !unlocked;
+                b.setAttribute("aria-pressed", selected ? "true" : "false");
+                b.style.padding = "8px 3px";
+                b.style.border = selected ? "2px solid #ffe4a3" : "1px solid #685b80";
+                b.style.background = selected ? "#51416f" : "#272039";
+                if (!unlocked) {
+                    b.style.cursor = "default";
+                    b.style.opacity = "0.65";
+                }
+                const previewWrap = el("div", "", "margin-bottom:5px;", b);
+                const img = getCoinImage(coin.id);
+                if (unlocked && img) {
+                    const cv = document.createElement("canvas");
+                    cv.width = 104;
+                    cv.height = 104;
+                    cv.style.cssText = "display:block;width:52px;height:52px;margin:auto;";
+                    cv.getContext("2d")?.drawImage(img, 0, 0, 104, 104);
+                    previewWrap.appendChild(cv);
+                }
+                else {
+                    el("div", unlocked ? "" : "未解放", "width:52px;height:52px;line-height:52px;margin:auto;border-radius:50%;background:#3b3150;font-size:11px;font-weight:400;color:#d5cce3;", previewWrap);
+                }
+                el("div", coin.id === "original" ? "最初のコイン" : coin.name.replace("のコイン", ""), "font-size:12px;line-height:1.4;overflow-wrap:anywhere;", b);
+                el("div", selected ? "使用中" : unlocked ? coin.note.split("・")[1] ?? "標準" : "ステージ" + coin.unlockStage + "で解放", "font-size:11px;font-weight:400;line-height:1.4;margin-top:3px;color:" + (selected ? "#ffe4a3" : "#d5cce3") + ";", b);
+            });
+            const rareSection = el("div", "", "margin:4px 0 16px;", panel);
+            rareSection.dataset.section = "rare";
+            el("div", "レアコイン", "font-size:18px;font-weight:800;color:#ffe4a3;margin:20px 0 4px;", rareSection);
+            text(rareSection, "レアコインは最初からすべて選べます。", true);
+            const rareStyle = document.createElement("style");
+            rareStyle.textContent = "@keyframes rareCoinSparkle{0%,100%{opacity:.35;transform:scale(.75)}50%{opacity:1;transform:scale(1.1)}}@media(prefers-reduced-motion:reduce){[data-rare-sparkle]{animation:none!important}}";
+            rareSection.appendChild(rareStyle);
+            const rareGrid = el("div", "", "display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;", rareSection);
+            playableCoins.filter((coin) => coin.rare).forEach((coin, index) => {
+                const selected = selectedCoin().id === coin.id;
+                const b = addButton(rareGrid, "", () => {
+                    progressData.selected = coin.id;
+                    saveProgress();
+                    renderMenu();
+                }, false, "coin-" + coin.id);
+                b.setAttribute("aria-pressed", selected ? "true" : "false");
+                b.style.position = "relative";
+                b.style.padding = "9px 4px 8px";
+                b.style.border = selected ? "2px solid #ffe4a3" : "1px solid #a98a4d";
+                b.style.background = selected ? "linear-gradient(160deg,#5d4875,#3c2c55)" : "linear-gradient(160deg,#3a2c50,#241c38)";
+                b.style.boxShadow = selected ? "0 0 10px rgba(255,214,110,.35)" : "none";
+                el("span", "レア", "position:absolute;top:6px;left:6px;padding:1px 7px;border-radius:8px;background:linear-gradient(180deg,#ffe9a8,#e5b45b);color:#38240f;font-size:11px;font-weight:800;line-height:1.5;", b);
+                const wrap = el("div", "", "position:relative;width:84px;height:84px;margin:0 auto 3px;", b);
+                const img = getCoinImage(coin.id);
+                if (img) {
+                    const cv = document.createElement("canvas");
+                    cv.width = 168;
+                    cv.height = 168;
+                    cv.style.cssText = "display:block;width:84px;height:84px;";
+                    cv.setAttribute("role", "img");
+                    cv.setAttribute("aria-label", coin.name);
+                    cv.getContext("2d")?.drawImage(img, 0, 0, 168, 168);
+                    wrap.appendChild(cv);
+                }
+                const sparkle = el("span", "✦", "position:absolute;right:-15px;top:5px;color:#fff0b3;font-size:14px;line-height:1;text-shadow:0 0 5px rgba(255,220,120,.9);pointer-events:none;animation:rareCoinSparkle 2.8s ease-in-out infinite;animation-delay:-" + (index * 0.35).toFixed(2) + "s;", wrap);
+                sparkle.setAttribute("data-rare-sparkle", "");
+                sparkle.setAttribute("aria-hidden", "true");
+                el("div", coin.name.split(" ")[0] ?? "", "font-size:11px;font-weight:400;line-height:1.4;color:#e2d8ef;", b);
+                const nameLine = el("div", coin.name.split(" ")[1] ?? "", "font-size:15px;font-weight:800;line-height:1.4;color:#fff4d9;", b);
+                if (selected) {
+                    el("span", "使用中", "display:inline-block;margin-left:5px;font-size:10px;font-weight:700;color:#ffe4a3;", nameLine);
+                }
+                el("div", coin.note, "font-size:11px;font-weight:400;line-height:1.4;margin-top:3px;color:#f1dfb5;", b);
+            });
+            const actions = column(panel, 8);
+            addButton(actions, "戻る", () => {
+                if (pendingChoices(p) > 0 && growthReturn === "result")
+                    menuView = "levelup";
+                else
+                    menuView = growthReturn;
+                renderMenu();
+            }, true, "back");
+            addButton(actions, "データをリセット", () => { resetReturn = "growth"; menuView = "reset"; renderMenu(); }, false, "reset");
+        }
+        else if (menuView === "reset") {
+            heading("データをリセット");
+            text(panel, "レベル、能力、ステージ、解放したコインがすべて最初に戻ります。元に戻すことはできません。本当にリセットしますか？");
+            const actions = column(panel, 8);
+            addButton(actions, "キャンセル", () => { menuView = resetReturn; renderMenu(); }, true, "reset-cancel");
+            const del = addButton(actions, "リセットする", () => {
+                clearProgress();
+                played = false;
+                lastReward = { xp: 0, stage: 1, unlocked: "" };
+                reset();
+                menuView = "title";
+                renderMenu();
+            }, false, "reset-confirm");
+            del.style.color = "#ffb4b4";
+            del.style.borderColor = "#d97888";
+        }
+        menu.scrollTop = oldScroll;
+    }
+    function paintStage() {
+        if (paintedStage === activeStageNumber && paintedTheme === stageTheme(activeStageNumber) && paintedReady === artReady())
+            return;
+        paintedTheme = stageTheme(activeStageNumber);
+        paintedReady = artReady();
+        if (bgCtx) {
+            bgCtx.clearRect(0, 0, VIEW_W, VIEW_H);
+            paintArena(bgCtx);
+        }
+        paintedStage = activeStageNumber;
+    }
+    function clearDrag() {
+        const id = activePointer;
+        activePointer = null;
+        origin = null;
+        pull = { x: 0, y: 0 };
+        if (id !== null && canvas.hasPointerCapture(id))
+            canvas.releasePointerCapture(id);
+    }
+    function reset() {
+        clearDrag();
+        resetOrbit();
+        activeCoinId = selectedCoin().id;
+        coins = initialCoins();
+        intro = 150;
+        sparks = [];
+        trails = [];
+        cpuWait = 0;
+        cpuAim = null;
+        shake = 0;
+        bannerAge = 0;
+        frame = 0;
+        menuView = "play";
+        played = true;
+        setGameState({ ...initialUI });
+        paintStage();
+        renderMenu();
+    }
+    restartRef.current = reset;
+    resetOrbit();
+    paintStage();
+    function getCoinImage(id) {
+        const holder = assetsRef.current?.querySelector('[data-growth-coin="' + id + '"]') ??
+            (id === "original" ? assetsRef.current?.querySelector('[data-coin="player"]') : null);
+        if (!holder)
+            return null;
+        let best = null;
+        for (const img of Array.from(holder.querySelectorAll("img"))) {
+            if (img.complete && img.naturalWidth > 0 && (!best || img.naturalWidth > best.naturalWidth))
+                best = img;
+        }
+        return best;
+    }
+    function getImage(owner) {
+        if (owner === "player") {
+            const selected = getCoinImage(activeCoinId);
+            if (selected)
+                return selected;
+        }
+        const holder = assetsRef.current?.querySelector('[data-coin="' + owner + '"]');
+        if (!holder)
+            return null;
+        const list = Array.from(holder.querySelectorAll("img"));
+        let best = null;
+        for (const img of list) {
+            if (img.complete && img.naturalWidth > 0 && (!best || img.naturalWidth > best.naturalWidth))
+                best = img;
+        }
+        return best;
+    }
+    function burst(x, y, strength, kind) {
+        const count = Math.min(30, Math.max(5, Math.round(strength * 1.5)));
+        for (let i = 0; i < count; i++) {
+            const a = Math.random() * TAU;
+            const speed = 1.5 + Math.random() * (2.5 + Math.min(strength, 20) * 0.22);
+            const max = 18 + Math.random() * 20;
+            const colors = kind === "thunder" ? ["#fff27a", "#ffe14a", "#7fd0ff", "#ffffff", "#4aa3ff"] : kind === "fall" ? ["#bca7ff", "#ffffff", "#78d9ef"] : kind === "pillar" ? ["#ffe6a3", "#ffffff", "#e6b65e"] : ["#fff4b0", "#ffcc55", "#ffffff", "#ff9d45"];
+            sparks.push({ x, y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, life: max, max, size: 1.5 + Math.random() * 3, color: colors[i % colors.length] });
+        }
+        if (kind === "coin")
+            shake = Math.min(5, strength * 0.25);
+        if (kind === "thunder") {
+            for (let i = 0; i < 7; i++) {
+                const a = Math.random() * TAU;
+                const d = 10 + Math.random() * 26;
+                sparks.push({ x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, vx: Math.cos(a) * 3.2, vy: Math.sin(a) * 3.2, life: 16, max: 16, size: 2 + Math.random() * 2.5, color: i % 2 ? "#fff27a" : "#8fd8ff" });
+            }
+        }
+    }
+    function point(e) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+            x: (e.clientX - rect.left) * canvas.width / rect.width + VIEW_X,
+            y: (e.clientY - rect.top) * canvas.height / rect.height
+        };
+    }
+    function onDown(e) {
+        if (menuView !== "play" || state.phase !== "player" || activePointer !== null)
+            return;
+        if (e.pointerType === "mouse" && e.button !== 0)
+            return;
+        const p = point(e);
+        const c = coins[0];
+        if (Math.hypot(p.x - c.x, p.y - c.y) > c.r + 18)
+            return;
+        e.preventDefault();
+        activePointer = e.pointerId;
+        origin = p;
+        pull = { x: 0, y: 0 };
+        canvas.setPointerCapture(e.pointerId);
+    }
+    function onMove(e) {
+        if (e.pointerId !== activePointer || !origin)
+            return;
+        e.preventDefault();
+        const p = point(e);
+        pull = { x: p.x - origin.x, y: p.y - origin.y };
+    }
+    function launch(c, vx, vy) {
+        world.attacker = c.owner;
+        c.vx = vx;
+        c.vy = vy;
+        cpuAim = null;
+        setGameState({ ...state, phase: "moving" });
+    }
+    function onUp(e) {
+        if (e.pointerId !== activePointer || !origin)
+            return;
+        const p = point(e);
+        pull = { x: p.x - origin.x, y: p.y - origin.y };
+        const dist = Math.hypot(pull.x, pull.y);
+        const dx = -pull.x, dy = -pull.y;
+        clearDrag();
+        if (state.phase !== "player" || dist < 8)
+            return;
+        const power = Math.min(dist * 0.15, 30) * (coins[0].powerFactor ?? 1) * (coins[0].stun ? STUN_SHOT : 1);
+        coins[0].stun = false;
+        launch(coins[0], dx / dist * power, dy / dist * power);
+    }
+    function onCancel(e) {
+        if (e.pointerId === activePointer)
+            clearDrag();
+    }
+    function preventMenu(e) { e.preventDefault(); }
+    function resolveTurn() {
+        const p = coins[0], e = coins[1];
+        if (p.out || e.out) {
+            const both = p.out && e.out;
+            const loser = both ? state.turn : p.out ? "player" : "enemy";
+            const winner = loser === "player" ? "enemy" : "player";
+            coins.forEach((c) => { c.vx = 0; c.vy = 0; });
+            const won = winner === "player";
+            const gained = won ? WIN_XP : LOSS_XP;
+            lastReward = { xp: progressData.level < MAX_LEVEL ? gained : 0, stage: activeStageNumber, unlocked: "" };
+            if (won) {
+                progressData.wins++;
+                const unlocked = playableCoins.find((c) => c.unlockStage === progressData.stage);
+                if (unlocked)
+                    lastReward.unlocked = unlocked.id;
+                progressData.stage++;
+            }
+            else {
+                progressData.losses++;
+            }
+            if (progressData.level < MAX_LEVEL) {
+                progressData.xp += gained;
+                while (progressData.level < MAX_LEVEL && progressData.xp >= xpNeeded(progressData.level)) {
+                    progressData.xp -= xpNeeded(progressData.level);
+                    progressData.level++;
+                }
+                if (progressData.level === MAX_LEVEL)
+                    progressData.xp = 0;
+            }
+            clearDrag();
+            saveProgress();
+            menuView = pendingChoices(progressData) > 0 ? "levelup" : "result";
+            setGameState({ ...state, phase: "over", winner, both });
+            renderMenu();
+            return;
+        }
+        const next = state.turn === "player" ? "enemy" : "player";
+        bannerAge = 0;
+        cpuWait = 0;
+        cpuAim = null;
+        setGameState({ phase: next, turn: next, winner: null, both: false, round: state.round + (next === "player" ? 1 : 0) });
+    }
+    function drawStunMark(c) {
+        ctx.save();
+        const bob = Math.sin(frame * 0.15) * 2;
+        const label = "しびれ中";
+        ctx.font = "bold 15px sans-serif";
+        const tw = ctx.measureText(label).width;
+        const w = tw + 34, h = 24;
+        const x = c.x - w / 2, y = c.y - c.r - 34 + bob;
+        ctx.fillStyle = "rgba(20,18,40,0.86)";
+        ctx.strokeStyle = "#ffe14a";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, 12);
+        ctx.fill();
+        ctx.stroke();
+        ctx.textBaseline = "middle";
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#ffe14a";
+        ctx.font = "bold 16px sans-serif";
+        ctx.fillText("⚡", x + 7, y + h / 2 + 1);
+        ctx.fillStyle = "#fff6c8";
+        ctx.font = "bold 15px sans-serif";
+        ctx.fillText(label, x + 27, y + h / 2 + 1);
+        // コインのまわりに小さな電気のきらめき
+        for (let i = 0; i < 3; i++) {
+            const a = frame * 0.11 + i * TAU / 3;
+            ctx.fillStyle = i % 2 ? "#8fd8ff" : "#fff27a";
+            circle(ctx, c.x + Math.cos(a) * (c.r + 9), c.y + Math.sin(a) * (c.r + 9), 2.4);
+            ctx.fill();
+        }
+        ctx.restore();
+    }
+    function drawCoin(c) {
+        if (c.out && c.fall >= 1)
+            return;
+        ctx.save();
+        const scale = c.out ? 1 - c.fall * 0.65 : 1;
+        ctx.globalAlpha = c.out ? 1 - c.fall : 1;
+        const y = c.y + (c.out ? c.fall * 28 : 0);
+        ctx.translate(c.x, y);
+        ctx.scale(scale, scale);
+        if (!c.out) {
+            ctx.save();
+            ctx.shadowColor = "rgba(0,0,0,0.65)";
+            ctx.shadowBlur = 12;
+            ctx.shadowOffsetY = 8;
+            ctx.fillStyle = "rgba(0,0,0,0.5)";
+            ctx.beginPath();
+            ctx.ellipse(3, 9, c.r * 0.96, c.r * 0.9, 0, 0, TAU);
+            ctx.fill();
+            ctx.restore();
+        }
+        const active = (state.phase === "player" || state.phase === "enemy") && state.turn === c.owner;
+        if (active) {
+            const pulse = 0.5 + 0.5 * Math.sin(frame * 0.09);
+            ctx.save();
+            ctx.shadowColor = c.owner === "player" ? "#ffe58a" : "#ff8fc8";
+            ctx.shadowBlur = 12;
+            ring(ctx, 0, 0, c.r + 5 + pulse * 3, c.owner === "player" ? "rgba(255,235,145,0.95)" : "rgba(255,145,200,0.95)", 3);
+            ctx.restore();
+        }
+        ctx.fillStyle = c.owner === "player" ? "#8b5724" : "#315e83";
+        circle(ctx, 0, 4, c.r);
+        ctx.fill();
+        const img = getImage(c.owner);
+        const rare = c.owner === "player" && !!playableCoins.find((coin) => coin.id === activeCoinId)?.rare;
+        if (img) {
+            const dr = rare ? c.r * 1.15 : c.r;
+            ctx.drawImage(img, -dr, -dr, dr * 2, dr * 2);
+        }
+        else {
+            ctx.fillStyle = c.color;
+            circle(ctx, 0, 0, c.r - 2);
+            ctx.fill();
+        }
+        ctx.save();
+        circle(ctx, 0, 0, c.r - 4);
+        ctx.clip();
+        const shine = ctx.createLinearGradient(-c.r, -c.r, c.r * 0.5, c.r);
+        shine.addColorStop(0, "rgba(255,255,255,0.38)");
+        shine.addColorStop(0.38, "rgba(255,255,255,0.08)");
+        shine.addColorStop(0.55, "rgba(255,255,255,0)");
+        shine.addColorStop(1, "rgba(0,0,0,0.12)");
+        ctx.fillStyle = shine;
+        ctx.fillRect(-c.r, -c.r, c.r * 2, c.r * 2);
+        ctx.restore();
+        if (c.owner === "player")
+            paintGrowthRim(ctx, c.r, progressData.level, frame);
+        if (rare) {
+            const twinkle = 0.5 + 0.5 * Math.sin(frame * 0.06);
+            ctx.save();
+            ctx.globalAlpha *= 0.35 + twinkle * 0.5;
+            ctx.fillStyle = "#fff4bd";
+            ctx.shadowColor = "#ffd875";
+            ctx.shadowBlur = 4;
+            ctx.beginPath();
+            const sx = c.r * 0.78, sy = -c.r * 0.78, ss = 3.5 + twinkle * 3;
+            ctx.moveTo(sx, sy - ss);
+            ctx.quadraticCurveTo(sx, sy, sx + ss, sy);
+            ctx.quadraticCurveTo(sx, sy, sx, sy + ss);
+            ctx.quadraticCurveTo(sx, sy, sx - ss, sy);
+            ctx.quadraticCurveTo(sx, sy, sx, sy - ss);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+        ctx.restore();
+    }
+    function drawAim(c, angle, power, dragging) {
+        const ratio = Math.min(1, power / (30 * (c.powerFactor ?? 1)));
+        const dx = Math.cos(angle), dy = Math.sin(angle);
+        const color = c.owner === "enemy" ? "#ff9bd0" : ratio > 0.72 ? "#ff8060" : ratio > 0.4 ? "#ffd166" : "#fff3bd";
+        ctx.save();
+        if (dragging) {
+            const len = Math.hypot(pull.x, pull.y);
+            const shown = Math.min(len, 200);
+            ctx.setLineDash([5, 7]);
+            ctx.strokeStyle = "rgba(255,255,255,0.65)";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(c.x, c.y);
+            ctx.lineTo(c.x - dx * (c.r + shown * 0.55), c.y - dy * (c.r + shown * 0.55));
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ring(ctx, c.x - dx * (c.r + shown * 0.55), c.y - dy * (c.r + shown * 0.55), 10, "rgba(255,255,255,0.8)", 2);
+        }
+        if (power > 0) {
+            const length = 48 + ratio * 175;
+            const start = c.r + 8;
+            const end = start + length;
+            ctx.translate(c.x, c.y);
+            ctx.rotate(angle);
+            ctx.shadowColor = "rgba(0,0,0,0.55)";
+            ctx.shadowBlur = 6;
+            const g = ctx.createLinearGradient(start, 0, end + 20, 0);
+            g.addColorStop(0, "rgba(255,255,255,0.45)");
+            g.addColorStop(1, color);
+            ctx.fillStyle = g;
+            const w = 5 + ratio * 5;
+            ctx.beginPath();
+            ctx.moveTo(start, -w / 2);
+            ctx.lineTo(end - 5, -w);
+            ctx.lineTo(end - 5, -w - 11);
+            ctx.lineTo(end + 22, 0);
+            ctx.lineTo(end - 5, w + 11);
+            ctx.lineTo(end - 5, w);
+            ctx.lineTo(start, w / 2);
+            ctx.closePath();
+            ctx.fill();
+        }
+        ctx.restore();
+        if (dragging) {
+            const x = VIEW_X + 18, y = VIEW_H - 42, w = 120;
+            ctx.save();
+            ctx.fillStyle = "rgba(12,12,32,0.82)";
+            ctx.beginPath();
+            ctx.roundRect(x - 10, y - 30, w + 20, 65, 12);
+            ctx.fill();
+            ctx.font = "bold 18px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillStyle = "#fff5dc";
+            ctx.fillText("パワー " + Math.round(ratio * 100) + "%", x + w / 2, y - 7);
+            ctx.fillStyle = "#39364e";
+            ctx.beginPath();
+            ctx.roundRect(x, y + 5, w, 15, 7);
+            ctx.fill();
+            if (ratio > 0) {
+                const pg = ctx.createLinearGradient(x, 0, x + w, 0);
+                pg.addColorStop(0, "#8be0b0");
+                pg.addColorStop(0.5, "#ffd166");
+                pg.addColorStop(1, "#ff765e");
+                ctx.fillStyle = pg;
+                ctx.beginPath();
+                ctx.roundRect(x, y + 5, Math.max(4, w * ratio), 15, Math.min(7, Math.max(2, w * ratio / 2)));
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+    }
+    // 狙いを助けるため、最初の跳ね返りを含む予測の道筋を点線で表示する
+    function drawBounceGuide(angle, power) {
+        const sim = coins.map((c) => ({ ...c }));
+        const orbit = cloneOrbit(world);
+        orbit.attacker = "player";
+        sim[0].vx = Math.cos(angle) * power;
+        sim[0].vy = Math.sin(angle) * power;
+        let contacts = 0;
+        let stop = false;
+        const hit = (_x, _y, _s, kind) => {
+            if (kind === "pillar")
+                contacts++;
+            if (kind === "coin" || kind === "fall" || contacts > 2)
+                stop = true;
+        };
+        ctx.save();
+        ctx.fillStyle = "#fff4cf";
+        for (let i = 0; i < 100 && !stop; i++) {
+            advanceOrbit(orbit);
+            step(sim, hit, orbit);
+            const c = sim[0];
+            if (i % 3 === 2 && Math.hypot(c.x - coins[0].x, c.y - coins[0].y) > c.r) {
+                ctx.globalAlpha = 0.9 - i / 150;
+                circle(ctx, c.x, c.y, 3.5);
+                ctx.fill();
+            }
+            if (settled(sim))
+                break;
+        }
+        ctx.restore();
+    }
+    function roundedPanel(x, y, w, h, radius) {
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, radius);
+    }
+    function drawBanner() {
+        const player = state.turn === "player";
+        const text = state.phase === "over" ? "対戦終了" : player ? "あなたの番" : "相手の番";
+        const appear = Math.min(1, bannerAge / 12);
+        ctx.save();
+        ctx.translate(VIEW_W / 2, 29);
+        ctx.scale(0.94 + appear * 0.06, 0.94 + appear * 0.06);
+        ctx.globalAlpha = 0.4 + appear * 0.6;
+        ctx.shadowColor = "rgba(0,0,0,0.5)";
+        ctx.shadowBlur = 12;
+        const g = ctx.createLinearGradient(-155, 0, 155, 0);
+        g.addColorStop(0, player ? "#134b61" : "#642d60");
+        g.addColorStop(0.5, player ? "#247d91" : "#a44380");
+        g.addColorStop(1, player ? "#134b61" : "#642d60");
+        roundedPanel(-155, -23, 310, 46, 23);
+        ctx.fillStyle = g;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = "#e8c77e";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 27px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(text, 0, 1);
+        ctx.restore();
+        ctx.save();
+        ctx.font = "bold 20px sans-serif";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#f4dfb0";
+        ctx.textAlign = "left";
+        ctx.fillText(state.round + " ターン", 18, 29);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#d8cdea";
+        ctx.fillText("場外で負け", VIEW_W - 18, 29);
+        ctx.restore();
+    }
+    function render() {
+        ctx.clearRect(0, 0, VIEW_W, VIEW_H);
+        ctx.save();
+        ctx.translate(-VIEW_X, 0);
+        if (shake > 0.1)
+            ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+        ctx.drawImage(background, VIEW_X, 0);
+        trails.forEach((t) => {
+            ctx.fillStyle = t.owner === "player" ? "rgba(255,222,140," + (t.life * 0.22) + ")" : "rgba(255,145,210," + (t.life * 0.22) + ")";
+            circle(ctx, t.x, t.y, 10 + t.life * 20);
+            ctx.fill();
+        });
+        coins.filter((c) => c.out).forEach(drawCoin);
+        ctx.save();
+        if (!pillars.some((p) => p.kind === "moving")) {
+            ctx.restore();
+        }
+        else {
+            ctx.setLineDash([4, 10]);
+            ctx.lineDashOffset = -frame * 0.2;
+            ctx.strokeStyle = "rgba(255,155,235,0.32)";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (let i = 0; i <= 160; i++) {
+                const a = i / 160 * TAU;
+                const r = movingRadius(world, a);
+                const x = field.cx + Math.cos(a) * r;
+                const y = field.cy + Math.sin(a) * r;
+                if (i === 0)
+                    ctx.moveTo(x, y);
+                else
+                    ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+            ctx.restore();
+        }
+        pillars.forEach((p) => {
+            if (p.kind !== "moving")
+                return;
+            ctx.save();
+            for (let i = 1; i <= 6; i++) {
+                const a = Math.atan2(p.y - field.cy, p.x - field.cx) - i * 0.045;
+                ctx.fillStyle = "rgba(255,130,230," + (0.23 - i * 0.032) + ")";
+                circle(ctx, field.cx + Math.cos(a) * radiusOf(p), field.cy + Math.sin(a) * radiusOf(p), 22 - i * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+        });
+        const layers = [];
+        const theme = stageTheme(activeStageNumber);
+        pillars.forEach((p) => layers.push({
+            y: p.y,
+            draw: () => paintObstacle(ctx, p, frame, theme)
+        }));
+        coins.forEach((c) => {
+            if (!c.out)
+                layers.push({ y: c.y + 12, draw: () => drawCoin(c) });
+        });
+        layers.sort((a, b) => a.y - b.y).forEach((l) => l.draw());
+        coins.forEach((c) => { if (!c.out && c.stun) drawStunMark(c); });
+        if (activePointer !== null && origin) {
+            const dist = Math.hypot(pull.x, pull.y);
+            const angle = Math.atan2(-pull.y, -pull.x);
+            const power = Math.min(dist * 0.15, 30) * (coins[0].powerFactor ?? 1) * (coins[0].stun ? STUN_SHOT : 1);
+            drawAim(coins[0], angle, power, true);
+            if (dist >= 8)
+                drawBounceGuide(angle, power);
+        }
+        else if (state.phase === "enemy" && cpuAim) {
+            drawAim(coins[1], cpuAim.angle, cpuAim.power * (coins[1].stun ? STUN_SHOT : 1), false);
+        }
+        sparks.forEach((s) => {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, s.life / s.max);
+            ctx.fillStyle = s.color;
+            ctx.shadowColor = s.color;
+            ctx.shadowBlur = 8;
+            circle(ctx, s.x, s.y, s.size * (0.4 + 0.6 * s.life / s.max));
+            ctx.fill();
+            ctx.restore();
+        });
+        ctx.restore();
+        drawBanner();
+        if (intro > 0 && state.phase === "player" && state.round === 1) {
+            ctx.save();
+            ctx.globalAlpha = Math.min(1, intro / 30);
+            roundedPanel(VIEW_W / 2 - 170, 62, 340, 76, 16);
+            ctx.fillStyle = "rgba(16,13,38,0.90)";
+            ctx.fill();
+            ctx.strokeStyle = "#e8c77e";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillStyle = "#ffe4a3";
+            ctx.font = "bold 28px sans-serif";
+            ctx.fillText(stageLabel(activeStageNumber), VIEW_W / 2, 87);
+            ctx.fillStyle = "#fff4d9";
+            ctx.font = "18px sans-serif";
+            ctx.fillText(activeStage.note, VIEW_W / 2, 119, 320);
+            ctx.restore();
+        }
+    }
+    function loop() {
+        if (menuView !== "play") {
+            render();
+            animation = requestAnimationFrame(loop);
+            return;
+        }
+        frame++;
+        bannerAge++;
+        if (intro > 0)
+            intro--;
+        if (state.phase !== "over") {
+            advanceOrbit(world);
+            if (state.phase === "player" || state.phase === "enemy")
+                pushIdleCoins(coins);
+        }
+        if (state.phase === "moving") {
+            step(coins, burst);
+            coins.forEach((c) => {
+                if (!c.out && Math.hypot(c.vx, c.vy) > 1.2)
+                    trails.push({ x: c.x, y: c.y, life: 1, owner: c.owner });
+            });
+            if (settled(coins))
+                resolveTurn();
+        }
+        else if (state.phase === "enemy") {
+            cpuWait++;
+            if (cpuWait === 30)
+                cpuAim = chooseCpuShot(coins, 55);
+            if (cpuWait >= 85 && cpuAim) {
+                const cpuScale = coins[1].stun ? STUN_SHOT : 1;
+                coins[1].stun = false;
+                launch(coins[1], Math.cos(cpuAim.angle) * cpuAim.power * cpuScale, Math.sin(cpuAim.angle) * cpuAim.power * cpuScale);
+            }
+        }
+        trails.forEach((t) => { t.life -= 0.1; });
+        trails = trails.filter((t) => t.life > 0);
+        sparks.forEach((s) => {
+            s.x += s.vx;
+            s.y += s.vy;
+            s.vx *= 0.93;
+            s.vy *= 0.93;
+            s.life--;
+        });
+        sparks = sparks.filter((s) => s.life > 0);
+        shake *= 0.8;
+        render();
+        animation = requestAnimationFrame(loop);
+    }
+    const assetRoot = assetsRef.current;
+    const onAssetLoad = () => {
+        paintedStage = -1;
+        if (menuView === "play")
+            paintStage();
+        if (menuView !== "play")
+            renderMenu();
+    };
+    assetRoot?.addEventListener("load", onAssetLoad, true);
+    renderMenu();
+    canvas.addEventListener("pointerdown", onDown);
+    canvas.addEventListener("pointermove", onMove);
+    canvas.addEventListener("pointerup", onUp);
+    canvas.addEventListener("pointercancel", onCancel);
+    canvas.addEventListener("lostpointercapture", onCancel);
+    canvas.addEventListener("contextmenu", preventMenu);
+    animation = requestAnimationFrame(loop);
+    return () => {
+        cancelAnimationFrame(animation);
+        assetRoot?.removeEventListener("load", onAssetLoad, true);
+        hudRef.current?.replaceChildren();
+        menuRef.current?.replaceChildren();
+        canvas.removeEventListener("pointerdown", onDown);
+        canvas.removeEventListener("pointermove", onMove);
+        canvas.removeEventListener("pointerup", onUp);
+        canvas.removeEventListener("pointercancel", onCancel);
+        canvas.removeEventListener("lostpointercapture", onCancel);
+        canvas.removeEventListener("contextmenu", preventMenu);
+        restartRef.current = null;
+    };
+}
+
+document.addEventListener("touchmove",function(e){if(e.target instanceof Element&&e.target.closest("#menu"))return;if(e.cancelable)e.preventDefault();},{passive:false});
+document.addEventListener("gesturestart",function(e){e.preventDefault();},{passive:false});
+App();
+})();
+</script>
+</body>
+</html>
