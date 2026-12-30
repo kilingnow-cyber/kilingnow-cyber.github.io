@@ -1693,15 +1693,7 @@ function App() {
         });
     }
     let peopleCount = null;
-    let loadsCount = null;
     try {
-        fetch("https://abacus.jasoncameron.dev/hit/habakiri-coin-flicker/loads").then((r) => r.json()).then((d) => {
-            if (d && typeof d.value === "number") {
-                loadsCount = d.value;
-                if (menuView === "title")
-                    renderMenu();
-            }
-        }).catch(() => { });
         let visited = false;
         try { visited = !!localStorage.getItem("cf-visited-once"); }
         catch (e) { }
@@ -1760,9 +1752,7 @@ function App() {
             addButton(actions, "育成", openGrowth, false, "growth");
             text(panel, persistentProgress ? "進行状況はこのブラウザに自動保存されます。" : "この画面では保存できないため、進行状況は開いている間だけ残ります。", true);
             if (peopleCount !== null)
-                text(panel, "来てくれた人：" + peopleCount + "人", true);
-            if (loadsCount !== null)
-                text(panel, "開かれた回数：" + loadsCount + "回", true);
+                el("div", peopleCount + "人", "font-size:15px;font-weight:800;color:#ffd94a;margin:4px 0 10px;", panel);
             const foot = row(panel);
             const rb = addButton(foot, "データをリセット", () => { resetReturn = "title"; menuView = "reset"; renderMenu(); }, false, "reset");
             rb.style.fontSize = "12px";
