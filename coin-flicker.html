@@ -1694,7 +1694,15 @@ function App() {
         });
     }
     let peopleCount = null;
+    let loadsCount = null;
     try {
+        fetch("https://abacus.jasoncameron.dev/hit/habakiri-coin-flicker/loads").then((r) => r.json()).then((d) => {
+            if (d && typeof d.value === "number") {
+                loadsCount = d.value;
+                if (menuView === "title" || menuView === "splash")
+                    renderMenu();
+            }
+        }).catch(() => { });
         let visited = false;
         try { visited = !!localStorage.getItem("cf-visited-once"); }
         catch (e) { }
@@ -1751,8 +1759,13 @@ function App() {
             heading("コインフリッカー");
             const actions = column(panel);
             addButton(actions, "タップでスタート", () => { menuView = "title"; renderMenu(); }, true, "start");
-            if (peopleCount !== null)
-                el("div", String(peopleCount), "font-size:15px;font-weight:800;color:#ff5252;margin:10px 0 4px;text-align:center;", panel);
+            if (peopleCount !== null || loadsCount !== null) {
+                const crow = el("div", "", "display:flex;justify-content:center;gap:22px;margin:10px 0 4px;", panel);
+                if (peopleCount !== null)
+                    el("span", String(peopleCount), "font-size:15px;font-weight:800;color:#ff5252;", crow);
+                if (loadsCount !== null)
+                    el("span", String(loadsCount), "font-size:15px;font-weight:800;color:#ffd94a;", crow);
+            }
         }
         else if (menuView === "title") {
             heading("コインフリッカー");
@@ -1765,8 +1778,13 @@ function App() {
             addButton(actions, pendingChoices(p) > 0 ? "強化を選んで続ける" : p.wins + p.losses > 0 ? "続きから遊ぶ" : "ゲームスタート", openCoinSelect, true, "start");
             addButton(actions, "育成", openGrowth, false, "growth");
             text(panel, persistentProgress ? "進行状況はこのブラウザに自動保存されます。" : "この画面では保存できないため、進行状況は開いている間だけ残ります。", true);
-            if (peopleCount !== null)
-                el("div", String(peopleCount), "font-size:15px;font-weight:800;color:#ff5252;margin:4px 0 10px;", panel);
+            if (peopleCount !== null || loadsCount !== null) {
+                const crow2 = el("div", "", "display:flex;gap:22px;margin:4px 0 10px;", panel);
+                if (peopleCount !== null)
+                    el("span", String(peopleCount), "font-size:15px;font-weight:800;color:#ff5252;", crow2);
+                if (loadsCount !== null)
+                    el("span", String(loadsCount), "font-size:15px;font-weight:800;color:#ffd94a;", crow2);
+            }
             const foot = row(panel);
             const rb = addButton(foot, "データをリセット", () => { resetReturn = "title"; menuView = "reset"; renderMenu(); }, false, "reset");
             rb.style.fontSize = "12px";
