@@ -1752,7 +1752,7 @@ function App() {
             addButton(actions, "育成", openGrowth, false, "growth");
             text(panel, persistentProgress ? "進行状況はこのブラウザに自動保存されます。" : "この画面では保存できないため、進行状況は開いている間だけ残ります。", true);
             if (peopleCount !== null)
-                el("div", peopleCount + "人", "font-size:15px;font-weight:800;color:#ff5252;margin:4px 0 10px;", panel);
+                el("div", String(peopleCount), "font-size:15px;font-weight:800;color:#ff5252;margin:4px 0 10px;", panel);
             const foot = row(panel);
             const rb = addButton(foot, "データをリセット", () => { resetReturn = "title"; menuView = "reset"; renderMenu(); }, false, "reset");
             rb.style.fontSize = "12px";
